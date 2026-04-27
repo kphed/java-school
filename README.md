@@ -150,11 +150,6 @@ Rule of thumb: Guice should make object creation clearer. If it makes the code h
 
 ## Course Format
 
-The course has a 10-day version and a compressed 7-day version.
-
-Choose the 10-day version if you can spend 1.5-3 focused hours per day.
-Choose the 7-day version if you can spend 3-5 focused hours per day.
-
 Each day has:
 
 - Build goal.
@@ -168,6 +163,19 @@ Each day has:
 Do not skip the reflection questions. They are where a senior JavaScript developer turns existing engineering instincts into Java-specific judgment.
 
 ## 10-Day Course
+
+Detailed daily guides live in `course/`:
+
+- [Day 1: Project Setup and Java Mental Model](course/DAY_1.md)
+- [Day 2: Domain Modeling With Records, Classes, Enums, and Validation](course/DAY_2.md)
+- [Day 3: Collections, Generics, and Service Methods](course/DAY_3.md)
+- [Day 4: Errors, Boundaries, and CLI Command Routing](course/DAY_4.md)
+- [Day 5: File Persistence With Jackson](course/DAY_5.md)
+- [Day 6: Dependency Injection With Constructors, Then Guice](course/DAY_6.md)
+- [Day 7: Testing Methodology and Test Design](course/DAY_7.md)
+- [Day 8: Idiomatic Java Refactoring](course/DAY_8.md)
+- [Day 9: Reporting, Dates, and Time](course/DAY_9.md)
+- [Day 10: Packaging, Review, and Next Steps](course/DAY_10.md)
 
 ### Day 1: Project Setup and Java Mental Model
 
@@ -682,50 +690,6 @@ Reflection:
 - What part of Java now feels most different from JavaScript?
 - What Java habit improved your design most?
 - What still feels mechanical?
-
-## 7-Day Compressed Version
-
-Use this if you want to finish in one intense week.
-
-Day 1:
-
-- Set up Maven and Java 21.
-- Build the CLI skeleton.
-- Learn classes, packages, methods, visibility, and main.
-
-Day 2:
-
-- Build domain records/classes/enums.
-- Add validation.
-- Write JUnit 5 and AssertJ tests.
-
-Day 3:
-
-- Add in-memory repository and service layer.
-- Learn collections, generics, interfaces, streams, and defensive copies.
-
-Day 4:
-
-- Add CLI command routing.
-- Learn exception strategy and boundary translation.
-- Test command behavior.
-
-Day 5:
-
-- Add JSON persistence with Jackson.
-- Test save/load with temporary directories.
-
-Day 6:
-
-- Add weekly summaries with `java.time`.
-- Add Guice wiring after manual constructor wiring.
-
-Day 7:
-
-- Refactor.
-- Strengthen tests.
-- Package the app.
-- Write an architecture note and next-learning plan.
 
 ## Daily Study Routine
 
