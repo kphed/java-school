@@ -4,8 +4,7 @@ import java.util.List;
 
 public class App {
 
-    // Usage text for app commands.
-    public static final List<String> COMMAND_USAGE_TEXTS = List.of(
+    private static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "topic add <name>",
             "session add <topic> <minutes> <notes>",
             "session list",
@@ -21,18 +20,10 @@ public class App {
             throw new IllegalArgumentException("texts must not be null");
         }
 
-        // Return an empty string if `texts` is empty.
         if (texts.isEmpty()) {
             return "";
         }
 
-        String output = "";
-
-        for (String text : texts) {
-            // Build usage text string.
-            output += text + "\n";
-        }
-
-        return output;
+        return String.join("\n", texts);
     }
 }

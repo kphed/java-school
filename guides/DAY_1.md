@@ -645,12 +645,135 @@ Test scope means the dependency is available for tests but not needed by product
 - Keep package names lowercase.
 - Keep class names in `UpperCamelCase`.
 - Keep methods and variables in `lowerCamelCase`.
+- Name constants in `UPPER_SNAKE_CASE` without a leading underscore.
 - Use `mvn test` as the source of truth.
 - Put production code under `src/main/java`.
 - Put test code under `src/test/java`.
 - Do not edit files under `target/`.
 - Avoid extra libraries until you know what problem they solve.
 - Test ordinary methods instead of testing `main` directly.
+
+## Idiomatic Java Takeaways From The Day 1 App
+
+The first version of StudyLog is intentionally small, but it already exercises several habits that matter in larger Java systems.
+
+### Keep Public API Small
+
+If a field, method, or class does not need to be used from outside its class or package, do not make it public.
+
+Prefer:
+
+```text
+private static final
+```
+
+for constants that are implementation details of one class.
+
+Public API is a design commitment. Other code can start depending on it, and changing it later becomes harder.
+
+### Prefer Immutable Collections For Constants
+
+For fixed command usage lines, prefer an immutable collection over an array.
+
+Reason:
+
+```text
+final String[] values
+```
+
+means the variable cannot point at a different array, but the array contents can still be changed.
+
+By contrast:
+
+```text
+List.of(...)
+```
+
+creates an unmodifiable list. That better communicates "these values are fixed."
+
+### Use Java Naming Conventions
+
+Java naming conventions are part of readability.
+
+Use:
+
+```text
+App                  class
+buildUsageText       method
+texts                local variable
+COMMAND_USAGE_TEXTS  constant
+```
+
+Avoid leading underscores for ordinary fields and constants. In Java, a leading underscore is not the normal convention for private members.
+
+### Prefer Library Methods Over Manual Loops When They Express The Idea
+
+If the behavior is "join these lines with newline separators," this is clearer:
+
+```text
+String.join("\n", texts)
+```
+
+than manually accumulating a string in a loop.
+
+Manual loops are still important. Use them when they make decisions clearer. But when the standard library names the exact operation, prefer the standard library.
+
+### Be Precise About Trailing Newlines
+
+These are different strings:
+
+```text
+"a\nb\nc"
+"a\nb\nc\n"
+```
+
+`String.join("\n", texts)` places separators between items. It does not add a final trailing newline.
+
+That is usually a good choice for a method that returns text. Then `System.out.println(...)` can add the terminal newline when printing.
+
+### Tests Should Describe Behavior
+
+Prefer behavior-focused test names:
+
+```text
+buildUsageTextRejectsNullTexts
+buildUsageTextReturnsEmptyStringForNoTexts
+buildUsageTextJoinsCommandsWithNewlines
+```
+
+Avoid vague names:
+
+```text
+testBuildUsageText
+testApp
+shouldWork
+```
+
+Good test names become lightweight documentation.
+
+### Avoid Low-Value Negative Assertions
+
+If one assertion already proves the exact expected output, extra `assertNotEquals` checks often add noise.
+
+Prefer one strong positive assertion over several weak negative assertions.
+
+### SOLID Lesson: Single Responsibility Principle
+
+Day 1 is mostly about SRP.
+
+Good split:
+
+```text
+main
+  handles JVM startup and printing
+
+buildUsageText
+  builds usage text
+```
+
+This keeps process startup separate from formatting behavior. It also makes the formatting behavior easy to test.
+
+Do not over-apply SOLID yet. A separate `UsageTextBuilder` class would be unnecessary for this tiny Day 1 app. The principle is clarity of responsibility, not maximum number of classes.
 
 ## What You Should Be Able To Explain
 
