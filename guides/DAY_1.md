@@ -708,6 +708,8 @@ Avoid leading underscores for ordinary fields and constants. In Java, a leading 
 
 ### Prefer Library Methods Over Manual Loops When They Express The Idea
 
+For a broader list of common standard library methods, see [Library Methods Guide](LIBRARY_METHODS.md).
+
 If the behavior is "join these lines with newline separators," this is clearer:
 
 ```text

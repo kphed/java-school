@@ -720,6 +720,8 @@ Reflection:
 
 ## Daily Study Routine
 
+For a practical test-first workflow, see [TDD Guide](guides/TDD.md).
+
 Use this loop every day:
 
 1. Read the day's concepts.
