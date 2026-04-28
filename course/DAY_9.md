@@ -53,6 +53,12 @@ Add weekly summary behavior:
 - Sort explicitly when output order matters.
 - Keep reporting models small and immutable.
 
+## SOLID Focus
+
+Dependency Inversion Principle applies to time. Code that needs "now" should depend on `Clock`, not directly on the system clock.
+
+Single Responsibility Principle applies to reporting. Summary calculation and summary text formatting are different reasons to change, so keep them separate when the code starts to grow.
+
 ## Hints
 
 - "This week" requires a time zone.

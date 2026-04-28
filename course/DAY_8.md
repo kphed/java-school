@@ -58,6 +58,18 @@ Focus areas:
 - Keep repositories focused on persistence.
 - Prefer boring code that is easy to change.
 
+## SOLID Focus
+
+Day 8 is the explicit SOLID review day.
+
+- Single Responsibility: each class has one clear reason to change.
+- Open/Closed: extension points exist only where change is likely.
+- Liskov Substitution: implementations honor interface contracts.
+- Interface Segregation: interfaces stay small and caller-focused.
+- Dependency Inversion: high-level rules do not depend on low-level details.
+
+Use these as questions during review, not as commands to add more files.
+
 ## Hints
 
 - If two constructors repeat the same normalization rule, consider a value object or helper close to the domain.

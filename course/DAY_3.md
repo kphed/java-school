@@ -60,6 +60,12 @@ Suggested behavior:
 - Prefer `List.copyOf` and `Set.copyOf` when you want an unmodifiable copy.
 - Do not introduce an interface unless it marks a real boundary or gives tests/design meaningful flexibility.
 
+## SOLID Focus
+
+Dependency Inversion Principle appears when you introduce `StudyLogRepository`. The service should depend on the repository boundary, not on a specific in-memory storage detail.
+
+Interface Segregation Principle also matters: keep the repository interface small. Do not add methods just because a future storage implementation might someday need them.
+
 ## Hints
 
 - A repository interface is useful here because JSON storage will replace or supplement in-memory storage later.

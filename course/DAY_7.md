@@ -54,6 +54,12 @@ Review and improve the existing tests:
 - Use Mockito sparingly at boundaries.
 - Delete tests that only verify implementation noise.
 
+## SOLID Focus
+
+Tests should support SOLID design without forcing it artificially. If a class is hard to test, ask whether it has too many responsibilities or depends directly on low-level details.
+
+Mockito can reveal dependency inversion opportunities, but it can also hide poor design. Prefer real simple collaborators unless mocking clarifies a boundary.
+
 ## Hints
 
 - If a test breaks during a harmless refactor, it may be overspecified.

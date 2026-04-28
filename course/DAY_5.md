@@ -52,6 +52,12 @@ Add a JSON-backed repository that:
 - Keep file format stable and boring.
 - Make storage exceptions meaningful at the application level.
 
+## SOLID Focus
+
+Dependency Inversion Principle is concrete today. The service should depend on a storage abstraction, while JSON file storage is one low-level implementation.
+
+Single Responsibility Principle matters too: JSON serialization belongs in storage code, not domain objects. If the domain starts changing mainly to satisfy Jackson, the boundary is leaking.
+
 ## Hints
 
 - Jackson can serialize simple Java structures easily, but domain constructors and invariants may make direct serialization more complex.

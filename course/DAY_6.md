@@ -53,6 +53,12 @@ Refactor object creation so:
 - Do not mock Guice.
 - Avoid provider-heavy designs for now.
 
+## SOLID Focus
+
+Dependency Inversion Principle is the headline for Day 6. High-level application behavior should depend on meaningful abstractions, and low-level details should be chosen at the composition root.
+
+Liskov Substitution Principle starts to matter once multiple repository implementations exist. An in-memory repository and a JSON repository should both satisfy the same contract from the service's point of view.
+
 ## Hints
 
 - Before adding Guice, write down the object graph manually.

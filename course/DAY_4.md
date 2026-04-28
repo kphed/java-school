@@ -54,6 +54,12 @@ The commands can call placeholder behavior if the deeper feature is not ready ye
 - Prefer specific validation messages.
 - Keep command parsing boring and explicit.
 
+## SOLID Focus
+
+Single Responsibility Principle is the main design pressure today. Command routing should parse user input and call use cases. It should not own domain rules or persistence details.
+
+Open/Closed Principle will become relevant later if command routing grows. For now, avoid a framework-like command system until repeated command structure makes extension painful.
+
 ## Hints
 
 - A return code of `0` conventionally means success.

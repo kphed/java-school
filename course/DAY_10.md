@@ -55,6 +55,18 @@ Finish the course with:
 - Keep command-line output for user-facing messages.
 - Keep logs for diagnostic information.
 
+## SOLID Focus
+
+Review SOLID at the whole-application level:
+
+- Does each package have a clear responsibility?
+- Do domain rules avoid depending on app, storage, or Guice details?
+- Are interfaces small and justified?
+- Can repository implementations be substituted without surprising the service?
+- Are low-level choices made at the application edge?
+
+The goal is not theoretical purity. The goal is code you can explain, test, and change safely.
+
 ## Hints
 
 - A normal JAR may not include dependencies.

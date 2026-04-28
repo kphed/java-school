@@ -73,6 +73,12 @@ If `mvn test` and VS Code disagree, trust `mvn test` first. The terminal build i
 - Do not add libraries until you know what problem they solve.
 - Prefer one small test that proves the build works over no tests.
 
+## SOLID Focus
+
+Single Responsibility Principle starts today. `main` has one job: adapt JVM startup into your application. It should not become the place where command parsing, formatting, persistence, and business rules accumulate.
+
+For Day 1, the practical move is to keep usage text generation separate from process startup. That gives you normal code to test while leaving `main` as a thin adapter.
+
 ## Hints
 
 - The `args` parameter contains command-line tokens after the class name or JAR name.

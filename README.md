@@ -55,6 +55,7 @@ By the end, you should be able to:
 - Understand Java exception strategy: checked exceptions, unchecked exceptions, wrapping, and boundary translation.
 - Apply Java naming, package, and formatting conventions.
 - Understand enough Google Guice to use it in small or legacy Java services.
+- Apply SOLID object-oriented design principles in a practical Java codebase.
 - Know what to postpone: advanced concurrency, annotation processors, reflection-heavy frameworks, custom classloaders, complex generics, and enterprise framework internals.
 
 ## Recommended Tooling
@@ -148,12 +149,38 @@ What to postpone:
 
 Rule of thumb: Guice should make object creation clearer. If it makes the code harder to follow, remove it and use constructors.
 
+## SOLID Principles In This Course
+
+SOLID is a set of object-oriented design principles. In this course, use SOLID as a review lens, not as a reason to add abstractions early.
+
+- Single Responsibility Principle: a class should have one clear reason to change.
+- Open/Closed Principle: behavior should be extendable without rewriting stable code, when extension is a real need.
+- Liskov Substitution Principle: implementations of an interface should be usable anywhere the interface is expected.
+- Interface Segregation Principle: callers should not depend on methods they do not use.
+- Dependency Inversion Principle: high-level policy should depend on abstractions at meaningful boundaries, not low-level details.
+
+StudyLog will practice SOLID gradually:
+
+- Day 1 keeps `main` as a thin entry point.
+- Day 2 puts domain rules in domain types.
+- Day 3 introduces repository boundaries only where storage is a real axis of change.
+- Day 4 separates CLI parsing from business behavior.
+- Day 5 keeps JSON and file I/O out of the domain.
+- Day 6 uses dependency injection without letting Guice leak into business code.
+- Day 7 tests behavior instead of implementation details.
+- Day 8 explicitly reviews class responsibilities and abstractions.
+- Day 9 treats time as a dependency.
+- Day 10 reviews the whole design for practical SOLID adherence.
+
+The main warning: SOLID does not mean "make everything an interface." Good Java design starts simple, then introduces abstractions when responsibilities and boundaries are clear.
+
 ## Course Format
 
 Each day has:
 
 - Build goal.
 - Java concepts.
+- SOLID design focus.
 - Libraries or tools.
 - Exercises.
 - Tests.
@@ -701,8 +728,9 @@ Use this loop every day:
 4. Add or update tests.
 5. Run `mvn test`.
 6. Refactor only after tests pass.
-7. Write down one Java idiom you learned.
-8. Write down one thing that still feels unclear.
+7. Ask which SOLID principle, if any, the day's design exercised.
+8. Write down one Java idiom you learned.
+9. Write down one thing that still feels unclear.
 
 Do not spend the first hour reading documentation passively. Build first, then read docs to answer specific questions.
 
@@ -764,6 +792,7 @@ Prefer:
 - `java.time` for all time logic.
 - Package-private classes when possible.
 - Tests that describe behavior.
+- SOLID principles used as review questions, not as pressure to over-abstract.
 
 Avoid:
 
@@ -774,6 +803,7 @@ Avoid:
 - Printing from deep business logic.
 - Calling `System.currentTimeMillis()` or `Instant.now()` inside domain logic.
 - Adding abstractions before there are two real implementations or a clear boundary.
+- Creating interfaces or factories only to look "object-oriented."
 - Mocking value objects.
 - Using Guice from inside business classes.
 

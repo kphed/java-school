@@ -62,6 +62,12 @@ Suggested rules:
 - Do not use `Optional` as a field type in this course. Use it for return values when absence is a normal result.
 - Prefer clear exception messages for invalid constructor arguments.
 
+## SOLID Focus
+
+Single Responsibility Principle applies to domain types. A `Topic` should protect topic rules. A `Tag` should protect tag rules. A `StudySession` should protect session rules.
+
+Do not create a generic validation utility just because several classes validate strings. First notice whether the rules are truly the same. SOLID favors clear responsibility, not premature centralization.
+
 ## Hints
 
 - A record gives you constructor parameters, fields, accessors, `equals`, `hashCode`, and `toString`.

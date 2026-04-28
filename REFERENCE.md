@@ -307,6 +307,75 @@ main(args)
 
 That lets most behavior be tested without launching a real process.
 
+## Lambdas
+
+A Java lambda is an anonymous function-like expression. It is commonly used when an API wants a small block of behavior.
+
+Expression body:
+
+```java
+() -> App.buildUsageText(null)
+```
+
+Block body:
+
+```java
+() -> {
+    App.buildUsageText(null);
+}
+```
+
+This is similar to JavaScript arrow functions:
+
+```javascript
+() => expression
+() => {
+  // statements
+}
+```
+
+The Java arrow is `->`, not `=>`.
+
+Use an expression body when the lambda is a single expression. Use a block body when you need multiple statements.
+
+Example with JUnit's `assertThrows`:
+
+```java
+IllegalArgumentException exception = assertThrows(
+    IllegalArgumentException.class,
+    () -> {
+        App.buildUsageText(null);
+    }
+);
+```
+
+The lambda is passed to JUnit. JUnit runs it and verifies that it throws the expected exception type.
+
+If a block-bodied lambda returns a value, Java requires an explicit `return`:
+
+```java
+() -> {
+    String text = App.buildUsageText(new String[] {"session list"});
+    return text.length();
+}
+```
+
+For `assertThrows`, the lambda does not need to return a value. It only needs to run the code that should throw.
+
+Important syntax notes:
+
+- Lambda parameters go on the left side of `->`.
+- The body goes on the right side.
+- Statements inside a block body need semicolons.
+- A block body with a return value needs `return`.
+- A lambda can use variables from the surrounding method if they are final or effectively final.
+
+Day 1 rule of thumb:
+
+- Use lambdas in tests when JUnit asks for executable behavior.
+- Keep the lambda small.
+- If the lambda needs many setup steps, move setup before the assertion.
+
 ## Day 1 Rule of Thumb
 
 Keep this mental model:
