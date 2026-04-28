@@ -1,5 +1,7 @@
 package com.example.studylog;
 
+import java.util.List;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
@@ -19,7 +21,7 @@ public class AppTest {
 
     @Test
     public void testBuildUsageTextEmptyTexts() {
-        String[] texts = {};
+        List<String> texts = List.of();
         String expected = "";
         String actual = App.buildUsageText(texts);
 
@@ -31,7 +33,7 @@ public class AppTest {
         String commandUsageText1 = "command1 arg1";
         String commandUsageText2 = "command2 arg1 arg2";
         String commandUsageText3 = "command3 arg1 arg2";
-        String[] texts = {commandUsageText1, commandUsageText2, commandUsageText3};
+        List<String> texts = List.of(commandUsageText1, commandUsageText2, commandUsageText3);
         String expected = "";
 
         for (String text : texts) {

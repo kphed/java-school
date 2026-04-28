@@ -18,6 +18,8 @@ Do not optimize the application design yet. A simple working project is the win.
 
 ## Read These First
 
+Short on time? Read the focused Day 1 guide first: [Day 1 Guide](../guides/DAY_1.md).
+
 - Maven Getting Started Guide: https://maven.apache.org/guides/getting-started/index.html
 - Maven Quickstart Archetype: https://maven.apache.org/archetypes/maven-archetype-quickstart/
 - Java 21 documentation home: https://docs.oracle.com/en/java/javase/21/
