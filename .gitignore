@@ -1,0 +1,31 @@
+# Maven build output
+target/
+
+# Maven wrapper downloaded distribution
+.mvn/wrapper/maven-wrapper.jar
+
+# Java runtime and crash logs
+hs_err_pid*
+replay_pid*
+
+# IDE project files
+.idea/
+*.iml
+
+# VS Code local workspace settings
+.vscode/*
+!.vscode/extensions.json
+!.vscode/settings.json
+!.vscode/launch.json
+!.vscode/tasks.json
+
+# OS metadata
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log
+
+# Environment/local configuration
+.env
+.env.*
