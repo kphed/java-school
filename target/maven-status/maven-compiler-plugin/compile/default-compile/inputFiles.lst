@@ -1,1 +1,7 @@
 /Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/App.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/SessionStatus.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/StudySession.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/StudySessionId.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/Tag.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/Topic.java
+/Users/khoaphan/Desktop/java-school/src/main/java/com/example/studylog/domain/TopicId.java

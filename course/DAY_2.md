@@ -16,6 +16,8 @@ The domain is the part of the application that should make sense even if the CLI
 - Why `null` needs explicit discipline in Java.
 
 ## Read These First
+ 
+Short on time? Read the focused Day 2 guide first: [Day 2 Guide](../guides/DAY_2.md).
 
 - Java language updates for records: https://docs.oracle.com/en/java/javase/21/language/records.html
 - Java tutorial on enum types: https://docs.oracle.com/javase/tutorial/java/javaOO/enum.html
