@@ -11,8 +11,8 @@ public class Topic {
     public Topic(String name) {
         Objects.requireNonNull(name, "name must not be null");
 
-        if (name.isEmpty() || name.isBlank()) {
-            throw new IllegalArgumentException("name must not be empty or blank");
+        if (name.isBlank()) {
+            throw new IllegalArgumentException("name must not be blank");
         }
 
         this.id = new TopicId(UUID.randomUUID());

@@ -32,12 +32,12 @@ public class TopicTest {
 
     @ParameterizedTest
     @ValueSource(strings = {"", " ", "   ", "\t", "\n", "\r\n"})
-    public void nameMustNotBeEmptyOrBlank(String invalidName) {
+    public void nameMustNotBeBlank(String invalidName) {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> new Topic(invalidName)
         );
-        String expectedExceptionMessage = "name must not be empty or blank";
+        String expectedExceptionMessage = "name must not be blank";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
