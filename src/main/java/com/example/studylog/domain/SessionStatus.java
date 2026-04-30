@@ -2,6 +2,6 @@ package com.example.studylog.domain;
 
 public enum SessionStatus {
     PLANNED,
-    PENDING,
+    STARTED,
     COMPLETED
 }

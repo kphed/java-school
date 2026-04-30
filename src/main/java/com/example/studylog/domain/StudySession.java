@@ -38,4 +38,20 @@ public class StudySession {
     public SessionStatus status() {
         return this.status;
     }
+
+    public void markStarted() {
+        if (this.status != SessionStatus.PLANNED) {
+            throw new IllegalStateException("status must be planned");
+        }
+
+        this.status = SessionStatus.STARTED;
+    }
+
+    public void markCompleted() {
+        if (this.status != SessionStatus.STARTED) {
+            throw new IllegalStateException("status must be started");
+        }
+
+        this.status = SessionStatus.COMPLETED;
+    }
 }
