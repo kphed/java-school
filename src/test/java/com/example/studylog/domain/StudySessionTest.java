@@ -1,3 +1,4 @@
+/* (C)2026 */
 package com.example.studylog.domain;
 
 import java.util.HashSet;
@@ -13,11 +14,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class StudySessionTest {
 
     private record StudySessionFixture(
-            Topic topic,
-            int minutes,
-            String notes,
-            Set<Tag> tags,
-            StudySession studySession) {
+            Topic topic, int minutes, String notes, Set<Tag> tags, StudySession studySession) {
 
     }
 
@@ -37,9 +34,10 @@ public class StudySessionTest {
         int minutes = 1;
         String notes = "";
         Set<Tag> tags = Set.of(new Tag("language"));
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new StudySession(invalidTopic, minutes, notes, tags));
+        NullPointerException exception
+                = assertThrows(
+                        NullPointerException.class,
+                        () -> new StudySession(invalidTopic, minutes, notes, tags));
         String expectedExceptionMessage = "topic must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -51,9 +49,10 @@ public class StudySessionTest {
         int minutes = 1;
         String invalidNotes = null;
         Set<Tag> tags = Set.of(new Tag("language"));
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new StudySession(topic, minutes, invalidNotes, tags));
+        NullPointerException exception
+                = assertThrows(
+                        NullPointerException.class,
+                        () -> new StudySession(topic, minutes, invalidNotes, tags));
         String expectedExceptionMessage = "notes must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -65,23 +64,25 @@ public class StudySessionTest {
         int minutes = 1;
         String notes = "Java is awesome!";
         Set<Tag> invalidTags = null;
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new StudySession(topic, minutes, notes, invalidTags));
+        NullPointerException exception
+                = assertThrows(
+                        NullPointerException.class,
+                        () -> new StudySession(topic, minutes, notes, invalidTags));
         String expectedExceptionMessage = "tags must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
 
     @ParameterizedTest
-    @ValueSource(ints = { 0, -1, -2, -3, -4 })
+    @ValueSource(ints = {0, -1, -2, -3, -4})
     public void constructorThrowsExceptionForLessThanOrEqualToZeroMinutes(int invalidMinutes) {
         Topic topic = new Topic("Java");
         String notes = "Java is awesome!";
         Set<Tag> tags = Set.of(new Tag("language"));
-        IllegalArgumentException exception = assertThrows(
-                IllegalArgumentException.class,
-                () -> new StudySession(topic, invalidMinutes, notes, tags));
+        IllegalArgumentException exception
+                = assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new StudySession(topic, invalidMinutes, notes, tags));
         String expectedExceptionMessage = "minutes must be greater than 0";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -97,8 +98,7 @@ public class StudySessionTest {
         tags.add(null);
 
         assertThrows(
-                NullPointerException.class,
-                () -> new StudySession(topic, minutes, notes, tags));
+                NullPointerException.class, () -> new StudySession(topic, minutes, notes, tags));
     }
 
     @Test
@@ -160,9 +160,8 @@ public class StudySessionTest {
 
         fixture.studySession.markStarted();
 
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> fixture.studySession.markStarted());
+        IllegalStateException exception
+                = assertThrows(IllegalStateException.class, () -> fixture.studySession.markStarted());
         String expectedExceptionMessage = "status must be planned";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -182,9 +181,9 @@ public class StudySessionTest {
     @Test
     public void markCompletedThrowsExceptionIfStatusIsNotStarted() {
         StudySessionFixture fixture = newStudySession();
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> fixture.studySession.markCompleted());
+        IllegalStateException exception
+                = assertThrows(
+                        IllegalStateException.class, () -> fixture.studySession.markCompleted());
         String expectedExceptionMessage = "status must be started";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -199,9 +198,9 @@ public class StudySessionTest {
 
         assertEquals(SessionStatus.COMPLETED, fixture.studySession.status());
 
-        IllegalStateException exception = assertThrows(
-                IllegalStateException.class,
-                () -> fixture.studySession.markCompleted());
+        IllegalStateException exception
+                = assertThrows(
+                        IllegalStateException.class, () -> fixture.studySession.markCompleted());
         String expectedExceptionMessage = "status must be started";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());

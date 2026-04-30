@@ -27,5 +27,4 @@ public class TopicIdTest {
 
         assertEquals(value, topicId.value());
     }
-
 }
