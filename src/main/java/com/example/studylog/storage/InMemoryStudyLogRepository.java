@@ -1,5 +1,59 @@
 package com.example.studylog.storage;
 
-public class InMemoryStudyLogRepository {
-  
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+
+import com.example.studylog.domain.StudySession;
+import com.example.studylog.domain.StudySessionId;
+import com.example.studylog.domain.Topic;
+import com.example.studylog.domain.TopicName;
+
+public class InMemoryStudyLogRepository implements StudyLogRepository {
+
+    private final Map<String, Topic> topics = new HashMap<>();
+    private final List<StudySession> sessions = new ArrayList<>();
+
+    @Override
+    public void saveTopic(Topic topic) {
+        topics.put(topic.name().lookupKey(), topic);
+    }
+
+    @Override
+    public Optional<Topic> findTopicByName(TopicName name) {
+        return Optional.ofNullable(topics.get(name.lookupKey()));
+    }
+
+    @Override
+    public List<Topic> listTopics() {
+        return List.copyOf(topics.values());
+    }
+
+    @Override
+    public void saveSession(StudySession session) {
+        StudySessionId sessionId = session.id();
+        int sessionsSize = sessions.size();
+
+        for (int index = 0; index < sessionsSize; index++) {
+            if (sessions.get(index).id().equals(sessionId)) {
+                sessions.set(index, session);
+
+                return;
+            }
+        }
+
+        sessions.add(session);
+    }
+
+    @Override
+    public List<StudySession> listSessions() {
+        return List.copyOf(sessions);
+    }
+
+    @Override
+    public List<StudySession> listSessionsForTopic(Topic topic) {
+        return sessions.stream().filter(session -> session.topic().id().equals(topic.id())).toList();
+    }
 }

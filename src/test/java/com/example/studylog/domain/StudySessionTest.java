@@ -1,4 +1,3 @@
-/* (C)2026 */
 package com.example.studylog.domain;
 
 import java.util.HashSet;
@@ -14,7 +13,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 
 public class StudySessionTest {
 
-    private record StudySessionFixture(
+    private static record StudySessionFixture(
             Topic topic, int minutes, String notes, Set<Tag> tags, StudySession studySession) {
 
     }

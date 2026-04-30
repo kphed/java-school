@@ -1,6 +1,7 @@
 package com.example.studylog.storage;
 
 import java.util.List;
+import java.util.Optional;
 
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.Topic;
@@ -8,15 +9,15 @@ import com.example.studylog.domain.TopicName;
 
 public interface StudyLogRepository {
 
-    public void saveTopic(Topic topic);
+    void saveTopic(Topic topic);
 
-    public Topic findTopicByName(TopicName name);
+    Optional<Topic> findTopicByName(TopicName name);
 
-    public List<Topic> listTopics();
+    List<Topic> listTopics();
 
-    public void saveSession(StudySession session);
+    void saveSession(StudySession session);
 
-    public List<StudySession> listSessions();
+    List<StudySession> listSessions();
 
-    public List<StudySession> listSessionsForTopic(Topic topic);
+    List<StudySession> listSessionsForTopic(Topic topic);
 }

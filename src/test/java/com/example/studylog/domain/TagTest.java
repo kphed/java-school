@@ -1,4 +1,3 @@
-/* (C)2026 */
 package com.example.studylog.domain;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
