@@ -2,9 +2,11 @@ package com.example.studylog.domain;
 
 import java.util.Objects;
 import java.util.Set;
+import java.util.UUID;
 
 public class StudySession {
 
+    private final StudySessionId id;
     private final Topic topic;
     private final int minutes;
     private final String notes;
@@ -20,11 +22,16 @@ public class StudySession {
             throw new IllegalArgumentException("minutes must be greater than 0");
         }
 
+        this.id = new StudySessionId(UUID.randomUUID());
         this.topic = topic;
         this.minutes = minutes;
         this.notes = notes;
         this.tags = Set.copyOf(tags);
         this.status = SessionStatus.PLANNED;
+    }
+
+    public StudySessionId id() {
+        return this.id;
     }
 
     public Topic topic() {

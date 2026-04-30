@@ -6,6 +6,7 @@ import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -99,6 +100,13 @@ public class StudySessionTest {
 
         assertThrows(
                 NullPointerException.class, () -> new StudySession(topic, minutes, notes, tags));
+    }
+
+    @Test
+    public void idReturnsValueSetAtConstruction() {
+        StudySessionFixture fixture = newStudySession();
+
+        assertNotNull(fixture.studySession.id());
     }
 
     @Test

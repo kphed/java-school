@@ -10,9 +10,8 @@ public class TopicTest {
     public void idMustNotBeNull() {
         String name = "Java";
         Topic topic = new Topic(name);
-        TopicId id = topic.id();
 
-        assertNotNull(id);
+        assertNotNull(topic.id());
     }
 
     @Test
