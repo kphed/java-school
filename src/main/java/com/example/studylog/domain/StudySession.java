@@ -1,17 +1,20 @@
 package com.example.studylog.domain;
 
 import java.util.Objects;
+import java.util.Set;
 
 public class StudySession {
 
     private final Topic topic;
     private final int minutes;
     private final String notes;
+    private final Set<Tag> tags;
     private SessionStatus status;
 
-    public StudySession(Topic topic, int minutes, String notes) {
+    public StudySession(Topic topic, int minutes, String notes, Set<Tag> tags) {
         Objects.requireNonNull(topic, "topic must not be null");
         Objects.requireNonNull(notes, "notes must not be null");
+        Objects.requireNonNull(tags, "tags must not be null");
 
         if (minutes <= 0) {
             throw new IllegalArgumentException("minutes must be greater than 0");
@@ -20,6 +23,7 @@ public class StudySession {
         this.topic = topic;
         this.minutes = minutes;
         this.notes = notes;
+        this.tags = Set.copyOf(tags);
         this.status = SessionStatus.PLANNED;
     }
 
@@ -33,6 +37,10 @@ public class StudySession {
 
     public String notes() {
         return this.notes;
+    }
+
+    public Set<Tag> tags() {
+        return this.tags;
     }
 
     public SessionStatus status() {

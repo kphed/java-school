@@ -1,6 +1,10 @@
 package com.example.studylog.domain;
 
+import java.util.HashSet;
+import java.util.Set;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
@@ -12,6 +16,7 @@ public class StudySessionTest {
             Topic topic,
             int minutes,
             String notes,
+            Set<Tag> tags,
             StudySession studySession) {
 
     }
@@ -20,9 +25,10 @@ public class StudySessionTest {
         Topic topic = new Topic("Java");
         int minutes = 1;
         String notes = "Java is awesome!";
-        StudySession studySession = new StudySession(topic, minutes, notes);
+        Set<Tag> tags = Set.of(new Tag("backend"), new Tag("language"));
+        StudySession studySession = new StudySession(topic, minutes, notes, tags);
 
-        return new StudySessionFixture(topic, minutes, notes, studySession);
+        return new StudySessionFixture(topic, minutes, notes, tags, studySession);
     }
 
     @Test
@@ -30,9 +36,10 @@ public class StudySessionTest {
         Topic invalidTopic = null;
         int minutes = 1;
         String notes = "";
+        Set<Tag> tags = Set.of(new Tag("language"));
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new StudySession(invalidTopic, minutes, notes));
+                () -> new StudySession(invalidTopic, minutes, notes, tags));
         String expectedExceptionMessage = "topic must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -43,10 +50,25 @@ public class StudySessionTest {
         Topic topic = new Topic("Java");
         int minutes = 1;
         String invalidNotes = null;
+        Set<Tag> tags = Set.of(new Tag("language"));
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new StudySession(topic, minutes, invalidNotes));
+                () -> new StudySession(topic, minutes, invalidNotes, tags));
         String expectedExceptionMessage = "notes must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorThrowsExceptionForNullTags() {
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> invalidTags = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudySession(topic, minutes, notes, invalidTags));
+        String expectedExceptionMessage = "tags must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
@@ -56,12 +78,27 @@ public class StudySessionTest {
     public void constructorThrowsExceptionForLessThanOrEqualToZeroMinutes(int invalidMinutes) {
         Topic topic = new Topic("Java");
         String notes = "Java is awesome!";
+        Set<Tag> tags = Set.of(new Tag("language"));
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> new StudySession(topic, invalidMinutes, notes));
+                () -> new StudySession(topic, invalidMinutes, notes, tags));
         String expectedExceptionMessage = "minutes must be greater than 0";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorThrowsExceptionIfTagsContainsNull() {
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = new HashSet<>();
+
+        tags.add(null);
+
+        assertThrows(
+                NullPointerException.class,
+                () -> new StudySession(topic, minutes, notes, tags));
     }
 
     @Test
@@ -83,6 +120,31 @@ public class StudySessionTest {
         StudySessionFixture fixture = newStudySession();
 
         assertEquals(fixture.notes(), fixture.studySession.notes());
+    }
+
+    @Test
+    public void tagsReturnsValueSetAtConstruction() {
+        StudySessionFixture fixture = newStudySession();
+
+        assertEquals(fixture.tags(), fixture.studySession.tags());
+    }
+
+    @Test
+    public void tagsReturnsCopiedValueSetAtConstructionNotReference() {
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = new HashSet<>(Set.of(new Tag("backend"), new Tag("language")));
+        Set<Tag> copyOfTags = Set.copyOf(tags);
+        StudySession studySession = new StudySession(topic, minutes, notes, tags);
+
+        assertEquals(tags, studySession.tags());
+        assertEquals(copyOfTags, studySession.tags());
+
+        tags.clear();
+
+        assertNotEquals(tags, studySession.tags());
+        assertEquals(copyOfTags, studySession.tags());
     }
 
     @Test

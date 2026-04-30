@@ -6,10 +6,9 @@ public class App {
 
     private static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "topic add <name>",
-            "session add <topic> <minutes> <notes>",
+            "session add <topic> <minutes> <notes> <tags>",
             "session list",
-            "summary weekly"
-    );
+            "summary weekly");
 
     public static void main(String[] args) {
         System.out.println(buildUsageText(COMMAND_USAGE_TEXTS));
