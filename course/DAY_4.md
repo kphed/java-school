@@ -6,6 +6,12 @@ Turn command-line arguments into service calls with clear success messages, frie
 
 Today is about boundaries. The CLI is an application boundary. It should translate raw strings into typed service calls and translate exceptions into user-facing output.
 
+## Application Thread
+
+Day 4 turns the domain and service layer into something a user can actually run. The command runner is not throwaway glue; it is the first version of the final app boundary. It should call `StudyLogService`, pass typed values such as minutes and tags, and keep raw `String[] args` out of domain objects.
+
+Every command shape introduced today should either call a real use case now or reserve a deliberate path for a later feature. For example, `summary weekly` may be routed before Day 9 implements reporting, but it should remain the same user-facing command that Day 9 completes.
+
 ## What You Should Understand By The End
 
 - The difference between parsing errors, domain errors, and programmer bugs.
@@ -35,6 +41,12 @@ Support routing for command shapes like:
 - `studylog summary weekly`
 
 The commands can call placeholder behavior if the deeper feature is not ready yet, but routing and error handling should be real.
+
+Useful app-layer types may include:
+
+- `StudyLogCommandRunner`, which owns command routing and exit codes.
+- Small parsing helpers, if they reduce duplication without hiding command behavior.
+- User-facing exception or result types, only where they make CLI error handling clearer.
 
 ## Design Constraints
 

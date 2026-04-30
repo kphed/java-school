@@ -1,5 +1,7 @@
 package com.example.studylog.domain;
 
-public class SessionStatus {
-  
+public enum SessionStatus {
+    PLANNED,
+    PENDING,
+    COMPLETED
 }

@@ -6,6 +6,12 @@ Improve the test suite so it describes behavior, not implementation details.
 
 Today is about judgment. A senior engineer writes tests that make change safer without freezing the implementation.
 
+## Application Thread
+
+Day 7 makes the final app safer to change. The test suite should describe StudyLog behavior from the right level: domain invariants in domain tests, use cases in service tests, file behavior in storage tests, and user-facing command behavior in CLI tests.
+
+Do not keep or add tests only because a class exists. A class, record, enum, or helper earns a direct test when it protects behavior the final app depends on. Otherwise, prefer testing through the public use case that gives the type its purpose.
+
 ## What You Should Understand By The End
 
 - The difference between unit, integration, and end-to-end tests.
@@ -34,6 +40,14 @@ Review and improve the existing tests:
 - Storage tests should use temporary files.
 - CLI tests should capture output and exit codes.
 - Mockito should appear only where collaboration matters.
+
+Use the review to confirm that every tested type supports one of the final app flows:
+
+- Create and list topics.
+- Record study sessions with notes, tags, duration, and status.
+- Persist and reload app state.
+- Route CLI commands with useful errors.
+- Generate weekly summaries.
 
 ## Design Constraints
 

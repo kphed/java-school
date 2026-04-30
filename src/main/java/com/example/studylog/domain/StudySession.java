@@ -7,6 +7,7 @@ public class StudySession {
     private final Topic topic;
     private final int minutes;
     private final String notes;
+    private SessionStatus status;
 
     public StudySession(Topic topic, int minutes, String notes) {
         Objects.requireNonNull(topic, "topic must not be null");
@@ -19,6 +20,7 @@ public class StudySession {
         this.topic = topic;
         this.minutes = minutes;
         this.notes = notes;
+        this.status = SessionStatus.PLANNED;
     }
 
     public Topic topic() {
@@ -31,5 +33,9 @@ public class StudySession {
 
     public String notes() {
         return this.notes;
+    }
+
+    public SessionStatus status() {
+        return this.status;
     }
 }

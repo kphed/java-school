@@ -6,6 +6,12 @@ Refactor the app for clarity, small methods, better names, and better boundaries
 
 Today you are not adding features. You are improving the shape of the code while keeping behavior stable.
 
+## Application Thread
+
+Day 8 is the cohesion checkpoint. The app should now have enough real behavior to judge whether each class, record, enum, interface, and helper has earned its place.
+
+Keep types that support a final StudyLog flow: domain modeling, use cases, CLI routing, persistence, dependency wiring, or reporting. Remove, inline, rename, or postpone types that exist only because they seemed theoretically useful. Refactoring should make the final app easier to explain, not more abstract.
+
 ## What You Should Understand By The End
 
 - How to refactor safely with tests.
@@ -39,6 +45,13 @@ Focus areas:
 - Leaky collection handling.
 - Unnecessary interfaces.
 - Tests that resist refactoring.
+
+Purpose check while refactoring:
+
+- Records should model stable value concepts such as IDs and tags.
+- Classes should own lifecycle, behavior, or mutable/invariant-rich state.
+- Interfaces should mark real boundaries such as storage, not every implementation detail.
+- Helpers should reduce real duplication without becoming generic dumping grounds.
 
 ## Design Constraints
 

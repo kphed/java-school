@@ -6,6 +6,12 @@ Create an in-memory service that can add topics, add sessions, list sessions, an
 
 Today you move from isolated value objects to use cases and collection-backed state.
 
+## Application Thread
+
+Day 2 gave the app its vocabulary: `Topic`, `Tag`, `StudySession`, IDs, and status. Day 3 makes those types useful by putting them behind real StudyLog use cases. `StudyLogService` becomes the application API that the CLI, persistence, reporting, and tests will keep using for the rest of the course.
+
+`StudyLogRepository` is not an abstract exercise. It exists because the app starts with in-memory storage today and moves to JSON storage on Day 5. `InMemoryStudyLogRepository` gives you fast tests and a simple first implementation, while the repository interface preserves the service contract when storage changes later.
+
 ## What You Should Understand By The End
 
 - Why Java separates `List`, `Set`, and `Map`.
@@ -33,12 +39,19 @@ Add a service and repository boundary:
 - `StudyLogRepository`
 - `InMemoryStudyLogRepository`
 
+Each type should have a job in the final app:
+
+- `StudyLogService` coordinates user-visible operations like adding topics and sessions.
+- `StudyLogRepository` describes the storage operations those use cases need.
+- `InMemoryStudyLogRepository` supports learning, fast tests, and temporary app state before file persistence exists.
+
 Suggested behavior:
 
 - Add a topic.
 - Reject duplicate topics.
 - Add a session to an existing topic.
 - Reject sessions for missing topics.
+- Convert raw tag input into `Tag` values before storing a session.
 - List all sessions.
 - List sessions for a topic.
 

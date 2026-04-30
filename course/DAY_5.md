@@ -6,6 +6,12 @@ Persist topics and sessions to a JSON file.
 
 Today you introduce a real external boundary: the file system. The key lesson is to keep storage concerns out of the domain while still preserving domain validation when data is loaded.
 
+## Application Thread
+
+Day 5 gives the final app memory across runs. The JSON repository should implement the same `StudyLogRepository` contract used by the service on Day 3, so the rest of the app does not care whether data came from memory or a file.
+
+Any DTOs introduced today should exist only to describe the saved file format and safely reconstruct domain objects. Do not create storage-only classes that have no relationship to persisted StudyLog state. The saved JSON should represent the concepts the final app needs: topics, sessions, IDs, tags, notes, duration, status, and eventually timestamps.
+
 ## What You Should Understand By The End
 
 - Why persistence is a boundary.
@@ -33,6 +39,12 @@ Add a JSON-backed repository that:
 - Saves data after mutating operations.
 - Fails clearly if the JSON is corrupt.
 - Does not bypass domain validation while loading.
+
+Purpose check for likely new types:
+
+- `JsonStudyLogRepository` is the production storage implementation for the CLI app.
+- DTO classes represent the stable JSON file shape, not alternate domain models.
+- Storage exceptions translate file/Jackson failures into errors the app layer can handle.
 
 ## Design Constraints
 

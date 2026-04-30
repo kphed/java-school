@@ -6,6 +6,12 @@ Package the app, review the codebase, and create a learning map for what comes n
 
 Today is about turning a learning project into something you can run, explain, and safely extend.
 
+## Application Thread
+
+Day 10 proves the course produced one cohesive StudyLog application, not ten disconnected exercises. The final app should let a user create topics, record study sessions with notes and tags, persist that data, list it through the CLI, and generate a weekly summary.
+
+As you package and review the project, every production type should be easy to connect to that story. If a class, record, enum, interface, or helper cannot be tied to domain rules, use cases, CLI behavior, persistence, dependency wiring, or reporting, either remove it or write down the concrete next feature that will make it necessary.
+
 ## What You Should Understand By The End
 
 - What Maven lifecycle phases do.
@@ -36,6 +42,12 @@ Finish the course with:
 - A short architecture note.
 - A dependency review.
 - A next-learning plan.
+
+The final review should also include a purpose audit:
+
+- Keep types that support current app behavior.
+- Keep small extension points only when a later course step or documented next feature clearly needs them.
+- Remove speculative abstractions that make the app harder to explain.
 
 ## Design Constraints
 

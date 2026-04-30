@@ -6,6 +6,12 @@ Create the initial Maven project and a tiny CLI entry point that prints a help m
 
 Do not optimize the application design yet. A simple working project is the win.
 
+## Application Thread
+
+Day 1 creates the runnable shell for the final StudyLog app. The usage text is not placeholder trivia; it is the first statement of the user workflows the rest of the course will implement.
+
+The early `App` class should stay small because later days will move real behavior into domain, service, storage, and CLI routing classes. Today, the app only needs enough structure to compile, run, test, and communicate the intended commands.
+
 ## What You Should Understand By The End
 
 - What the JDK provides.
@@ -40,6 +46,13 @@ The app should run and show usage text for these future commands:
 - `summary weekly`
 
 You do not need to implement these commands today. You are only making the app communicate what commands will exist later.
+
+Purpose check for today's artifacts:
+
+- `App` is the JVM entry point for the final CLI app.
+- Usage text names the commands later days will make real.
+- The first test exists to prove the Maven/JUnit feedback loop works before domain logic arrives.
+- `pom.xml` is the build contract the rest of the course will extend deliberately.
 
 ## Suggested Work Sequence
 

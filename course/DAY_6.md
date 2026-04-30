@@ -6,6 +6,12 @@ Clean up object creation and introduce Google Guice only after manual constructo
 
 Today is about object graphs. Guice is a tool, not the lesson. The lesson is explicit dependencies and a single composition root.
 
+## Application Thread
+
+Day 6 wires the final app deliberately. By now the app has a CLI boundary, service layer, repository boundary, and JSON storage implementation. Manual constructor wiring should show the object graph first; Guice should then move that wiring into one application composition root.
+
+Guice-related classes should exist only to assemble the runnable StudyLog app. They should not introduce new business behavior, and they should not leak into domain, service, or storage classes.
+
 ## What You Should Understand By The End
 
 - What dependency injection means without a framework.
@@ -34,6 +40,12 @@ Refactor object creation so:
 - Guice later creates the top-level application runner.
 - `StudyLogRepository` is bound to the JSON-backed implementation.
 - Business classes remain testable without Guice.
+
+Purpose check for likely new types:
+
+- A Guice module chooses concrete app dependencies, such as binding `StudyLogRepository` to JSON storage.
+- A bootstrap or application factory creates the top-level runner.
+- Domain and service classes remain useful if Guice is removed and constructors are called manually.
 
 ## Design Constraints
 

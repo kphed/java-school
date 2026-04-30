@@ -6,6 +6,12 @@ Generate weekly study summaries.
 
 Today you learn Java's modern date/time API and the testing habit that matters most for time-based code: inject time instead of reading it from everywhere.
 
+## Application Thread
+
+Day 9 completes the `summary weekly` command introduced earlier. Timestamps, status, and aggregation are not extra modeling exercises; they let the final app answer a user question: "What did I study this week?"
+
+Any new reporting type should make that user flow clearer. Calculation objects should produce structured summary data. Formatting code should turn that data into CLI text. Time-related dependencies such as `Clock` exist so the same behavior can be tested deterministically.
+
 ## What You Should Understand By The End
 
 - The difference between `Instant`, `LocalDate`, `ZoneId`, and `Duration`.
@@ -34,6 +40,13 @@ Add weekly summary behavior:
 - Show completed versus planned sessions.
 - Sort topics by total minutes descending.
 - Support deterministic tests around week boundaries.
+
+Purpose check for likely new types:
+
+- A summary service or calculator turns stored sessions into weekly totals.
+- A summary result object carries totals without knowing about console formatting.
+- A formatter or CLI path renders the result for `studylog summary weekly`.
+- `Clock` is injected only where current time is genuinely needed.
 
 ## Design Constraints
 

@@ -6,6 +6,12 @@ Model the core StudyLog domain. Today you start using Java's type system to make
 
 The domain is the part of the application that should make sense even if the CLI, JSON storage, and Guice disappear.
 
+## Application Thread
+
+Day 2 gives the final app its core vocabulary. Every domain type should model something the StudyLog app will store, validate, display, or summarize later.
+
+These types are not isolated Java exercises. `Topic` and `Tag` support organizing study work. `StudySession` records what happened or what is planned. IDs let storage and services refer to specific objects without relying on display names. `SessionStatus` lets later reporting distinguish planned work from completed work.
+
 ## What You Should Understand By The End
 
 - When a record is a good fit.
@@ -38,6 +44,15 @@ Create the first domain model for:
 - `StudySession`
 - `SessionStatus`
 - `Tag`
+
+Each type should have a job in the final app:
+
+- `TopicId` identifies a topic across service calls and persisted data.
+- `Topic` protects topic-name rules before a topic can be stored.
+- `StudySessionId` identifies an individual study session.
+- `StudySession` captures the topic, duration, notes, tags, and status that later commands and summaries use.
+- `SessionStatus` represents the closed set of session states the app can report on.
+- `Tag` protects tag normalization so sessions do not store raw, inconsistent strings.
 
 Suggested rules:
 
