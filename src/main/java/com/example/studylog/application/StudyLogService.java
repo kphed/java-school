@@ -59,6 +59,9 @@ public class StudyLogService {
     }
 
     public List<StudySession> listSessionsForTopic(TopicName topicName) {
-        return repository.listSessionsForTopic(new Topic(topicName.value()));
+        Topic topic = repository.findTopicByName(topicName)
+                .orElseThrow(() -> new NoSuchElementException("topic must exist for topicName"));
+
+        return repository.listSessionsForTopic(topic);
     }
 }
