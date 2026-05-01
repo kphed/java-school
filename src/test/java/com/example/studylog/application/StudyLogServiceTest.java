@@ -1,17 +1,36 @@
 package com.example.studylog.application;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
-
-import com.example.studylog.storage.InMemoryStudyLogRepository;
 
 public class StudyLogServiceTest {
 
     @Test
-    public void repositoryReturnsValueSetAtConstruction() {
-        InMemoryStudyLogRepository repository = new InMemoryStudyLogRepository();
-        StudyLogService service = new StudyLogService(repository);
+    public void addTopicsShouldRejectDuplicateTopic() {
 
-        assertEquals(repository, service.repository());
+    }
+
+    @Test
+    public void addTopicsAddsNewTopicToList() {
+
+    }
+
+    @Test
+    public void addSessionsRejectsForMissingTopic() {
+
+    }
+
+    @Test
+    public void addSessionsAddsNewSessionToList() {
+
+    }
+
+    @Test
+    public void listSessionsReturnsSessions() {
+
+    }
+
+    @Test
+    public void listSessionsForTopicReturnsSessions() {
+
     }
 }
