@@ -3,7 +3,6 @@ package com.example.studylog.application;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Objects;
-import java.util.Optional;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -36,14 +35,10 @@ public class StudyLogService {
     }
 
     public StudySession addSession(TopicName topicName, int minutes, String notes, Set<String> tags) {
-        Optional<Topic> topic = repository.findTopicByName(topicName);
-
-        if (topic.isEmpty()) {
-            throw new NoSuchElementException("topic must exist for topicName");
-        }
-
+        Topic topic = repository.findTopicByName(topicName)
+                .orElseThrow(() -> new NoSuchElementException("topic must exist for topicName"));
         Set<Tag> tagsSet = tags.stream().map(tag -> new Tag(tag)).collect(Collectors.toSet());
-        StudySession session = new StudySession(topic.get(), minutes, notes, tagsSet);
+        StudySession session = new StudySession(topic, minutes, notes, tagsSet);
 
         repository.saveSession(session);
 
