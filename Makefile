@@ -1,8 +1,9 @@
 MVN ?= mvn
 TEST_CLASS := $(word 2,$(MAKECMDGOALS))
 TEST_METHOD := $(word 3,$(MAKECMDGOALS))
+STUDYLOG_ARGS := $(filter-out studylog,$(MAKECMDGOALS))
 
-.PHONY: help test test-class test-method
+.PHONY: help test test-class test-method studylog
 .DEFAULT_GOAL := help
 
 help:
@@ -10,6 +11,7 @@ help:
 	@echo "  make test                                  Run all tests"
 	@echo "  make test-class TopicTest                  Run one test class"
 	@echo "  make test-method TopicTest nameMustNotBeNull  Run one test method"
+	@echo "  make studylog topic add java               Run the StudyLog CLI"
 
 test:
 	$(MVN) test
@@ -29,6 +31,9 @@ test-method:
 		exit 2; \
 	fi
 	$(MVN) test -Dtest=$(TEST_CLASS)\#$(TEST_METHOD)
+
+studylog:
+	$(MVN) exec:java -Dexec.args="$(STUDYLOG_ARGS)"
 
 %:
 	@:
