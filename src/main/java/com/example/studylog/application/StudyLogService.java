@@ -1,8 +1,11 @@
 package com.example.studylog.application;
 
 import java.util.List;
+import java.util.NoSuchElementException;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
+import java.util.stream.Collectors;
 
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.Tag;
@@ -15,26 +18,47 @@ public class StudyLogService {
     private final StudyLogRepository repository;
 
     public StudyLogService(StudyLogRepository repository) {
-        Objects.requireNonNull(repository);
+        Objects.requireNonNull(repository, "repository must not be null");
 
         this.repository = repository;
     }
 
-    public void addTopic(Topic topic) {
+    public Topic addTopic(String name) {
+        if (repository.findTopicByName(new TopicName(name)).isPresent()) {
+            throw new IllegalArgumentException("topic must not exist");
+        }
+
+        Topic topic = new Topic(name);
+
+        repository.saveTopic(topic);
+
+        return topic;
     }
 
-    public void addSession(TopicName topicName, int minutes, String notes, Set<Tag> tags) {
+    public StudySession addSession(TopicName topicName, int minutes, String notes, Set<String> tags) {
+        Optional<Topic> topic = repository.findTopicByName(topicName);
+
+        if (topic.isEmpty()) {
+            throw new NoSuchElementException("topic must exist for topicName");
+        }
+
+        Set<Tag> tagsSet = tags.stream().map(tag -> new Tag(tag)).collect(Collectors.toSet());
+        StudySession session = new StudySession(topic.get(), minutes, notes, tagsSet);
+
+        repository.saveSession(session);
+
+        return session;
+    }
+
+    public List<Topic> listTopics() {
+        return repository.listTopics();
     }
 
     public List<StudySession> listSessions() {
-        return List.of();
+        return repository.listSessions();
     }
 
-    public List<StudySession> findSessionsByTopicName(TopicName topicName) {
-        return List.of();
-    }
-
-    public StudyLogRepository repository() {
-        return this.repository;
+    public List<StudySession> listSessionsForTopic(TopicName topicName) {
+        return repository.listSessionsForTopic(new Topic(topicName.value()));
     }
 }
