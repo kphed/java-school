@@ -40,7 +40,7 @@ public class StudyLogCommandRunner {
         if (args.length == 0) {
             System.out.println(buildUsageText(commandUsageTexts));
 
-            return StudyLogCommandRunnerExitStatus.SUCCESS.code();
+            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
 
         String command = args[0];

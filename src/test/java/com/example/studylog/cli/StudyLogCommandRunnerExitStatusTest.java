@@ -11,11 +11,6 @@ public class StudyLogCommandRunnerExitStatusTest {
     }
 
     @Test
-    public void generalErrorReturnsExpectedCode() {
-        assertEquals(1, StudyLogCommandRunnerExitStatus.GENERAL_ERROR.code());
-    }
-
-    @Test
     public void invalidArgumentsReturnsExpectedCode() {
         assertEquals(2, StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code());
     }

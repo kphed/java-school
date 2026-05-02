@@ -43,11 +43,11 @@ public class StudyLogCommandRunnerTest {
     }
 
     @Test
-    public void parseArgsReturnsSuccessExitCodeForEmptyArgs() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForEmptyArgs() {
         String[] args = {};
         StudyLogCommandRunner runner = newRunner();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), runner.parseArgs(args));
+        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), runner.parseArgs(args));
     }
 
     private static StudyLogCommandRunner newRunner() {
