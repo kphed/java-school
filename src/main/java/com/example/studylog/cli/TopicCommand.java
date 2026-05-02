@@ -18,17 +18,27 @@ public class TopicCommand {
         if (args.length == 0) {
             System.out.println(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
-            return StudyLogCommandRunnerExitStatus.SUCCESS.code();
+            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
 
         String command = args[0];
 
-        switch (command) {
-            case "add": {
+        return switch (command) {
+            case "add" -> {
+                if (args.length == 1) {
+                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+                }
+
+                try {
+                    service.addTopic(args[1]);
+                    yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
+                } catch (IllegalArgumentException exception) {
+                    System.out.println(exception.getMessage());
+                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+                }
             }
-            default: {
-                return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-            }
-        }
+            default ->
+                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        };
     }
 }
