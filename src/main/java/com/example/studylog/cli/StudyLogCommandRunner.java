@@ -9,17 +9,15 @@ import com.example.studylog.application.StudyLogService;
 
 public class StudyLogCommandRunner {
 
-    private final StudyLogService service;
     private final TopicCommand topicCommand;
     private final SessionCommand sessionCommand;
     private final SummaryCommand summaryCommand;
     private final List<String> commandUsageTexts;
 
-    public StudyLogCommandRunner(StudyLogService service, TopicCommand topicCommand, SessionCommand sessionCommand, SummaryCommand summaryCommand) {
-        this.service = service;
-        this.topicCommand = topicCommand;
-        this.sessionCommand = sessionCommand;
-        this.summaryCommand = summaryCommand;
+    public StudyLogCommandRunner(StudyLogService service) {
+        this.topicCommand = new TopicCommand(service);
+        this.sessionCommand = new SessionCommand(service);
+        this.summaryCommand = new SummaryCommand(service);
         this.commandUsageTexts = Stream.of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS, SummaryCommand.COMMAND_USAGE_TEXTS)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());

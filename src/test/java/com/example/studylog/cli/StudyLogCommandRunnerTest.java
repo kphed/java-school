@@ -6,7 +6,18 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
+import com.example.studylog.application.StudyLogService;
+import com.example.studylog.storage.InMemoryStudyLogRepository;
+
 public class StudyLogCommandRunnerTest {
+
+    private StudyLogCommandRunner newRunner() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+
+        return new StudyLogCommandRunner(
+                service
+        );
+    }
 
     @Test
     public void buildUsageTextRejectsNullTexts() {
@@ -37,5 +48,13 @@ public class StudyLogCommandRunnerTest {
         String actual = StudyLogCommandRunner.buildUsageText(texts);
 
         assertEquals(expected, actual);
+    }
+
+    @Test
+    public void parseArgsReturnsSuccessExitCodeForEmptyArgs() {
+        String[] args = {};
+        StudyLogCommandRunner runner = newRunner();
+
+        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), runner.parseArgs(args));
     }
 }
