@@ -44,43 +44,17 @@ public class StudyLogCommandRunner {
         }
 
         String command = args[0];
-        int exitCode;
-        boolean hasCommandArgs = args.length > 1;
 
-        switch (command) {
-            case "topic" -> {
-                if (hasCommandArgs) {
-                    exitCode = topicCommand.parseArgs(getCommandArgs(args));
-                } else {
-                    System.out.println(StudyLogCommandRunner.buildUsageText(TopicCommand.COMMAND_USAGE_TEXTS));
-
-                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
-                }
-            }
-            case "session" -> {
-                if (hasCommandArgs) {
-                    exitCode = sessionCommand.parseArgs(getCommandArgs(args));
-                } else {
-                    System.out.println(StudyLogCommandRunner.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS));
-
-                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
-                }
-            }
-            case "summary" -> {
-                if (hasCommandArgs) {
-                    exitCode = summaryCommand.parseArgs(getCommandArgs(args));
-                } else {
-                    System.out.println(StudyLogCommandRunner.buildUsageText(SummaryCommand.COMMAND_USAGE_TEXTS));
-
-                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
-                }
-            }
-            default -> {
-                exitCode = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-            }
-        }
-
-        return exitCode;
+        return switch (command) {
+            case "topic" ->
+                topicCommand.parseArgs(getCommandArgs(args));
+            case "session" ->
+                sessionCommand.parseArgs(getCommandArgs(args));
+            case "summary" ->
+                summaryCommand.parseArgs(getCommandArgs(args));
+            default ->
+                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        };
     }
 
     private static String[] getCommandArgs(String[] args) {
