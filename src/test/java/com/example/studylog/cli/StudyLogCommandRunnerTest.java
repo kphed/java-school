@@ -11,14 +11,6 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 
 public class StudyLogCommandRunnerTest {
 
-    private StudyLogCommandRunner newRunner() {
-        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-
-        return new StudyLogCommandRunner(
-                service
-        );
-    }
-
     @Test
     public void buildUsageTextRejectsNullTexts() {
         IllegalArgumentException exception = assertThrows(
@@ -56,5 +48,13 @@ public class StudyLogCommandRunnerTest {
         StudyLogCommandRunner runner = newRunner();
 
         assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), runner.parseArgs(args));
+    }
+
+    private static StudyLogCommandRunner newRunner() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+
+        return new StudyLogCommandRunner(
+                service
+        );
     }
 }

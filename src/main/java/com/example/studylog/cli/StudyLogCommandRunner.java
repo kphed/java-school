@@ -1,5 +1,6 @@
 package com.example.studylog.cli;
 
+import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -43,16 +44,46 @@ public class StudyLogCommandRunner {
         }
 
         String command = args[0];
+        int exitCode;
+        boolean hasCommandArgs = args.length > 1;
 
-        return switch (command) {
-            case "topic" ->
-                topicCommand.parseArgs(args);
-            case "session" ->
-                sessionCommand.parseArgs(args);
-            case "summary" ->
-                summaryCommand.parseArgs(args);
-            default ->
-                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-        };
+        switch (command) {
+            case "topic" -> {
+                if (hasCommandArgs) {
+                    exitCode = topicCommand.parseArgs(getCommandArgs(args));
+                } else {
+                    System.out.println(StudyLogCommandRunner.buildUsageText(TopicCommand.COMMAND_USAGE_TEXTS));
+
+                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
+                }
+            }
+            case "session" -> {
+                if (hasCommandArgs) {
+                    exitCode = sessionCommand.parseArgs(getCommandArgs(args));
+                } else {
+                    System.out.println(StudyLogCommandRunner.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS));
+
+                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
+                }
+            }
+            case "summary" -> {
+                if (hasCommandArgs) {
+                    exitCode = summaryCommand.parseArgs(getCommandArgs(args));
+                } else {
+                    System.out.println(StudyLogCommandRunner.buildUsageText(SummaryCommand.COMMAND_USAGE_TEXTS));
+
+                    exitCode = StudyLogCommandRunnerExitStatus.SUCCESS.code();
+                }
+            }
+            default -> {
+                exitCode = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            }
+        }
+
+        return exitCode;
+    }
+
+    private static String[] getCommandArgs(String[] args) {
+        return Arrays.copyOfRange(args, 1, args.length);
     }
 }

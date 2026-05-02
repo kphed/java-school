@@ -17,14 +17,6 @@ import com.example.studylog.domain.TopicName;
 
 public class InMemoryStudyLogRepositoryTest {
 
-    private static StudySession newStudySession(String topicName) {
-        return new StudySession(
-                new Topic(topicName),
-                1,
-                topicName + " is awesome!",
-                Set.of(new Tag("language")));
-    }
-
     @Test
     public void saveTopicSetsTopicByTopicName() {
         InMemoryStudyLogRepository repository = new InMemoryStudyLogRepository();
@@ -189,5 +181,13 @@ public class InMemoryStudyLogRepositoryTest {
         List<StudySession> sessions = repository.listSessionsForTopic(session.topic());
 
         assertThrows(UnsupportedOperationException.class, sessions::clear);
+    }
+
+    private static StudySession newStudySession(String topicName) {
+        return new StudySession(
+                new Topic(topicName),
+                1,
+                topicName + " is awesome!",
+                Set.of(new Tag("language")));
     }
 }

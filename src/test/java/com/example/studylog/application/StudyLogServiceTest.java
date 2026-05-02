@@ -19,12 +19,6 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 
 public class StudyLogServiceTest {
 
-    private StudyLogService newService() {
-        InMemoryStudyLogRepository repository = new InMemoryStudyLogRepository();
-
-        return new StudyLogService(repository);
-    }
-
     @Test
     public void constructorShouldRejectNullRepository() {
         InMemoryStudyLogRepository invalidRepository = null;
@@ -213,5 +207,11 @@ public class StudyLogServiceTest {
 
         assertEquals(1, sessions.size());
         assertEquals(sessions.getLast().topic().name(), topicName2);
+    }
+
+    private StudyLogService newService() {
+        InMemoryStudyLogRepository repository = new InMemoryStudyLogRepository();
+
+        return new StudyLogService(repository);
     }
 }

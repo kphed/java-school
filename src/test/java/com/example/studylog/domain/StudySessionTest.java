@@ -18,16 +18,6 @@ public class StudySessionTest {
 
     }
 
-    private static StudySessionFixture newStudySession() {
-        Topic topic = new Topic("Java");
-        int minutes = 1;
-        String notes = "Java is awesome!";
-        Set<Tag> tags = Set.of(new Tag("backend"), new Tag("language"));
-        StudySession studySession = new StudySession(topic, minutes, notes, tags);
-
-        return new StudySessionFixture(topic, minutes, notes, tags, studySession);
-    }
-
     @Test
     public void constructorThrowsExceptionForNullTopic() {
         Topic invalidTopic = null;
@@ -224,5 +214,15 @@ public class StudySessionTest {
         fixture.studySession.markCompleted();
 
         assertEquals(SessionStatus.COMPLETED, fixture.studySession.status());
+    }
+
+    private static StudySessionFixture newStudySession() {
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = Set.of(new Tag("backend"), new Tag("language"));
+        StudySession studySession = new StudySession(topic, minutes, notes, tags);
+
+        return new StudySessionFixture(topic, minutes, notes, tags, studySession);
     }
 }
