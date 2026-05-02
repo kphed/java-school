@@ -24,6 +24,14 @@ public class TopicCommandTest {
     }
 
     @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
+        String[] args = {"test"};
+        TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
+
+        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+    }
+
+    @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForAddCommandWithoutNameArg() {
         String[] args = {"add"};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
@@ -45,6 +53,19 @@ public class TopicCommandTest {
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
         assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForDuplicateTopicName() {
+        String nameArg = "name";
+        String[] args = {"add", nameArg};
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        StudyLogService service = fixture.service();
+        int exitCode = fixture.topicCommand().parseArgs(args);
+
+        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), exitCode);
+        assertTrue(service.listTopics().stream().anyMatch(topic -> topic.name().value().equals(nameArg)));
+        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), fixture.topicCommand().parseArgs(args));
     }
 
     @Test
