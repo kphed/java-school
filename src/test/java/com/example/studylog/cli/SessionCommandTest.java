@@ -21,12 +21,15 @@ public class SessionCommandTest {
 
     }
 
+    private static final int SUCCESS_EXIT_CODE = StudyLogCommandRunnerExitStatus.SUCCESS.code();
+    private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
         String[] args = {"test"};
         SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -34,7 +37,7 @@ public class SessionCommandTest {
         String[] args = {};
         SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -47,7 +50,19 @@ public class SessionCommandTest {
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForInsufficientAddArgs() {
+        String[] invalidArgs1 = {"add", "test1"};
+        String[] invalidArgs2 = {"add", "test1", "test2"};
+        String[] invalidArgs3 = {"add", "test1", "test2", "test3"};
+        SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
+
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(invalidArgs1));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(invalidArgs2));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(invalidArgs3));
     }
 
     @Test
@@ -62,7 +77,7 @@ public class SessionCommandTest {
 
         fixture.service().addTopic(topicName);
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -77,7 +92,7 @@ public class SessionCommandTest {
 
         fixture.service().addTopic("test");
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -92,7 +107,7 @@ public class SessionCommandTest {
 
         fixture.service().addTopic(topicName);
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -107,7 +122,7 @@ public class SessionCommandTest {
 
         fixture.service().addTopic(topicName);
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     @Test
@@ -123,7 +138,7 @@ public class SessionCommandTest {
         fixture.service().addTopic(topicName);
 
         assertTrue(fixture.service().listSessions().isEmpty());
-        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), sessionCommand.parseArgs(args));
+        assertEquals(SUCCESS_EXIT_CODE, sessionCommand.parseArgs(args));
         assertEquals(1, fixture.service().listSessions().size());
 
         TopicName topicNameRecord = new TopicName(topicName);

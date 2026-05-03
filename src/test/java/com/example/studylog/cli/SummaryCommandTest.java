@@ -13,12 +13,14 @@ public class SummaryCommandTest {
 
     }
 
+    private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
         String[] args = {"test"};
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), summaryCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, summaryCommand.parseArgs(args));
     }
 
     @Test
@@ -26,7 +28,7 @@ public class SummaryCommandTest {
         String[] args = {};
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), summaryCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, summaryCommand.parseArgs(args));
     }
 
     private SummaryCommandFixture newSummaryCommandFixture() {

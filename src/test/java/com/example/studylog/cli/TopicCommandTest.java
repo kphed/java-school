@@ -15,12 +15,15 @@ public class TopicCommandTest {
 
     }
 
+    private static final int SUCCESS_EXIT_CODE = StudyLogCommandRunnerExitStatus.SUCCESS.code();
+    private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForEmptyArgs() {
         String[] args = {};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
@@ -28,7 +31,7 @@ public class TopicCommandTest {
         String[] args = {"test"};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
@@ -36,7 +39,7 @@ public class TopicCommandTest {
         String[] args = {"add"};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
@@ -44,7 +47,7 @@ public class TopicCommandTest {
         String[] args = {"add", "name"};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), topicCommand.parseArgs(args));
+        assertEquals(SUCCESS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
@@ -52,7 +55,7 @@ public class TopicCommandTest {
         String[] args = {"add", ""};
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), topicCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
@@ -63,9 +66,9 @@ public class TopicCommandTest {
         StudyLogService service = fixture.service();
         int exitCode = fixture.topicCommand().parseArgs(args);
 
-        assertEquals(StudyLogCommandRunnerExitStatus.SUCCESS.code(), exitCode);
+        assertEquals(SUCCESS_EXIT_CODE, exitCode);
         assertTrue(service.listTopics().stream().anyMatch(topic -> topic.name().value().equals(nameArg)));
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), fixture.topicCommand().parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, fixture.topicCommand().parseArgs(args));
     }
 
     @Test
