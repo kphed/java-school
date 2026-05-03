@@ -22,6 +22,10 @@ public class StudySession {
             throw new IllegalArgumentException("minutes must be greater than 0");
         }
 
+        if (tags.isEmpty()) {
+            throw new IllegalArgumentException("tags must not be empty");
+        }
+
         this.id = new StudySessionId(UUID.randomUUID());
         this.topic = topic;
         this.minutes = minutes;

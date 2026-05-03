@@ -63,6 +63,21 @@ public class StudySessionTest {
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
 
+    @Test
+    public void constructorThrowsExceptionForEmptyTags() {
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> invalidTags = Set.of();
+        IllegalArgumentException exception
+                = assertThrows(
+                        IllegalArgumentException.class,
+                        () -> new StudySession(topic, minutes, notes, invalidTags));
+        String expectedExceptionMessage = "tags must not be empty";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
     @ParameterizedTest
     @ValueSource(ints = {0, -1, -2, -3, -4})
     public void constructorThrowsExceptionForLessThanOrEqualToZeroMinutes(int invalidMinutes) {
