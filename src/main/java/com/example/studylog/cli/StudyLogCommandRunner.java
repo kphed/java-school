@@ -57,7 +57,7 @@ public class StudyLogCommandRunner {
         };
     }
 
-    private static String[] getCommandArgs(String[] args) {
+    public static String[] getCommandArgs(String[] args) {
         return Arrays.copyOfRange(args, 1, args.length);
     }
 }

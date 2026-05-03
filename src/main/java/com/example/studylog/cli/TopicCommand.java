@@ -31,9 +31,11 @@ public class TopicCommand {
 
                 try {
                     service.addTopic(args[1]);
+
                     yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
                 } catch (IllegalArgumentException exception) {
                     System.out.println(exception.getMessage());
+
                     yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
                 }
             }

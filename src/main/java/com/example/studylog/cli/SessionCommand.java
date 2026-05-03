@@ -1,8 +1,11 @@
 package com.example.studylog.cli;
 
 import java.util.List;
+import java.util.NoSuchElementException;
+import java.util.Set;
 
 import com.example.studylog.application.StudyLogService;
+import com.example.studylog.domain.TopicName;
 
 public class SessionCommand {
 
@@ -24,14 +27,39 @@ public class SessionCommand {
 
         String command = args[0];
 
-        switch (command) {
-            case "add": {
+        return switch (command) {
+            case "add" -> {
+                yield handleAdd(StudyLogCommandRunner.getCommandArgs(args));
             }
-            case "list": {
-            }
-            default: {
-                return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-            }
+            case "list" ->
+                handleList();
+            default ->
+                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        };
+    }
+
+    private int handleAdd(String[] args) {
+        if (args.length < 4) {
+            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
+
+        try {
+            TopicName topicName = new TopicName(args[0]);
+            int minutes = Integer.parseInt(args[1]);
+            String notes = args[2];
+            Set<String> tags = Set.of(args[3].split(","));
+
+            service.addSession(topicName, minutes, notes, tags);
+
+            return StudyLogCommandRunnerExitStatus.SUCCESS.code();
+        } catch (NullPointerException | IllegalArgumentException | NoSuchElementException exception) {
+            System.out.println(exception.getMessage());
+
+            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        }
+    }
+
+    private int handleList() {
+        return StudyLogCommandRunnerExitStatus.SUCCESS.code();
     }
 }
