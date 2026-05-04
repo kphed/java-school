@@ -15,8 +15,10 @@ public class StudyLogCommandRunner {
     private final SessionCommand sessionCommand;
     private final SummaryCommand summaryCommand;
     private final List<String> commandUsageTexts;
+    PrintWriter err;
 
     public StudyLogCommandRunner(StudyLogService service, PrintWriter out, PrintWriter err) {
+        this.err = err;
         this.topicCommand = new TopicCommand(service, out, err);
         this.sessionCommand = new SessionCommand(service, out, err);
         this.summaryCommand = new SummaryCommand(service, out, err);
@@ -41,7 +43,7 @@ public class StudyLogCommandRunner {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.print(buildUsageText(commandUsageTexts));
+            err.print(buildUsageText(commandUsageTexts));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -58,6 +60,10 @@ public class StudyLogCommandRunner {
             default ->
                 StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         };
+    }
+
+    public List<String> commandUsageTexts() {
+        return List.copyOf(commandUsageTexts);
     }
 
     public static String[] getCommandArgs(String[] args) {

@@ -12,6 +12,12 @@ import com.example.studylog.application.StudyLogService;
 import com.example.studylog.storage.InMemoryStudyLogRepository;
 
 public class StudyLogCommandRunnerTest {
+    private static record StudyLogCommandRunnerFixture(
+            StudyLogCommandRunner runner,
+            StringWriter outStringWriter,
+            StringWriter errStringWriter) {
+
+    }
 
     @Test
     public void buildUsageTextRejectsNullTexts() {
@@ -46,19 +52,33 @@ public class StudyLogCommandRunnerTest {
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForEmptyArgs() {
         String[] args = {};
-        StudyLogCommandRunner runner = newRunner();
+        StudyLogCommandRunner runner = newStudyLogCommandRunnerFixture().runner();
 
         assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), runner.parseArgs(args));
     }
 
-    private static StudyLogCommandRunner newRunner() {
+    @Test
+    public void parseArgsPrintsErrorMessageForEmptyArgs() {
+        String[] args = {};
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+
+        fixture.runner().parseArgs(args);
+
+        assertEquals(StudyLogCommandRunner.buildUsageText(fixture.runner().commandUsageTexts()),
+                fixture.errStringWriter().toString());
+    }
+
+    private static StudyLogCommandRunnerFixture newStudyLogCommandRunnerFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
         StringWriter outStringWriter = new StringWriter();
         StringWriter errStringWriter = new StringWriter();
 
-        return new StudyLogCommandRunner(
-                service,
-                new PrintWriter(outStringWriter, true),
-                new PrintWriter(errStringWriter, true));
+        return new StudyLogCommandRunnerFixture(
+                new StudyLogCommandRunner(
+                        service,
+                        new PrintWriter(outStringWriter, true),
+                        new PrintWriter(errStringWriter, true)),
+                outStringWriter,
+                errStringWriter);
     }
 }
