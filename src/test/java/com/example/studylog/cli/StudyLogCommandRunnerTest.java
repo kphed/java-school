@@ -1,5 +1,7 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -15,8 +17,7 @@ public class StudyLogCommandRunnerTest {
     public void buildUsageTextRejectsNullTexts() {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
-                () -> StudyLogCommandRunner.buildUsageText(null)
-        );
+                () -> StudyLogCommandRunner.buildUsageText(null));
 
         assertEquals("texts must not be null", exception.getMessage());
     }
@@ -52,9 +53,12 @@ public class StudyLogCommandRunnerTest {
 
     private static StudyLogCommandRunner newRunner() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        StringWriter outString = new StringWriter();
+        StringWriter errString = new StringWriter();
 
         return new StudyLogCommandRunner(
-                service
-        );
+                service,
+                new PrintWriter(outString, true),
+                new PrintWriter(errString, true));
     }
 }

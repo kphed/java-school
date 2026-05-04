@@ -1,5 +1,6 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
 import java.util.List;
 
 import com.example.studylog.application.StudyLogService;
@@ -9,9 +10,13 @@ public class SummaryCommand {
     public static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "summary weekly");
     private final StudyLogService service;
+    private final PrintWriter out;
+    private final PrintWriter err;
 
-    public SummaryCommand(StudyLogService service) {
+    public SummaryCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
         this.service = service;
+        this.out = out;
+        this.err = err;
     }
 
     public int parseArgs(String[] args) {

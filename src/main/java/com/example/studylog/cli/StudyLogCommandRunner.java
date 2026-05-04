@@ -1,5 +1,6 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
 import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
@@ -15,10 +16,10 @@ public class StudyLogCommandRunner {
     private final SummaryCommand summaryCommand;
     private final List<String> commandUsageTexts;
 
-    public StudyLogCommandRunner(StudyLogService service) {
-        this.topicCommand = new TopicCommand(service);
-        this.sessionCommand = new SessionCommand(service);
-        this.summaryCommand = new SummaryCommand(service);
+    public StudyLogCommandRunner(StudyLogService service, PrintWriter out, PrintWriter err) {
+        this.topicCommand = new TopicCommand(service, out, err);
+        this.sessionCommand = new SessionCommand(service, out, err);
+        this.summaryCommand = new SummaryCommand(service, out, err);
         this.commandUsageTexts = Stream.of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS, SummaryCommand.COMMAND_USAGE_TEXTS)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());

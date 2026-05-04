@@ -1,5 +1,8 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,7 +14,10 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 public class TopicCommandTest {
 
     private static record TopicCommandFixture(
-            StudyLogService service, TopicCommand topicCommand) {
+            StudyLogService service,
+            TopicCommand topicCommand,
+            StringWriter outString,
+            StringWriter errString) {
 
     }
 
@@ -28,7 +34,7 @@ public class TopicCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
-        String[] args = {"test"};
+        String[] args = { "test" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
@@ -36,7 +42,7 @@ public class TopicCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForAddCommandWithoutNameArg() {
-        String[] args = {"add"};
+        String[] args = { "add" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
@@ -44,7 +50,7 @@ public class TopicCommandTest {
 
     @Test
     public void parseArgsReturnsSuccessExitCodeForAddCommandWithNameArg() {
-        String[] args = {"add", "name"};
+        String[] args = { "add", "name" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
         assertEquals(SUCCESS_EXIT_CODE, topicCommand.parseArgs(args));
@@ -52,7 +58,7 @@ public class TopicCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForAddCommandWithEmptyNameArg() {
-        String[] args = {"add", ""};
+        String[] args = { "add", "" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
@@ -61,7 +67,7 @@ public class TopicCommandTest {
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForDuplicateTopicName() {
         String nameArg = "name";
-        String[] args = {"add", nameArg};
+        String[] args = { "add", nameArg };
         TopicCommandFixture fixture = newTopicCommandFixture();
         StudyLogService service = fixture.service();
         int exitCode = fixture.topicCommand().parseArgs(args);
@@ -74,7 +80,7 @@ public class TopicCommandTest {
     @Test
     public void parseArgsStoresNewTopicForAddCommandWithNameArg() {
         String nameArg = "name";
-        String[] args = {"add", nameArg};
+        String[] args = { "add", nameArg };
         TopicCommandFixture fixture = newTopicCommandFixture();
         StudyLogService service = fixture.service();
 
@@ -87,7 +93,16 @@ public class TopicCommandTest {
 
     private TopicCommandFixture newTopicCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        StringWriter outString = new StringWriter();
+        StringWriter errString = new StringWriter();
 
-        return new TopicCommandFixture(service, new TopicCommand(service));
+        return new TopicCommandFixture(
+                service,
+                new TopicCommand(
+                        service,
+                        new PrintWriter(outString, true),
+                        new PrintWriter(errString, true)),
+                outString,
+                errString);
     }
 }

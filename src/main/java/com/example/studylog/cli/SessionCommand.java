@@ -1,5 +1,6 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
 import java.util.List;
 import java.util.NoSuchElementException;
 import java.util.Set;
@@ -14,9 +15,13 @@ public class SessionCommand {
             "session add <topic> <minutes> <notes> <tags>",
             "session list");
     private final StudyLogService service;
+    private final PrintWriter out;
+    private final PrintWriter err;
 
-    public SessionCommand(StudyLogService service) {
+    public SessionCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
         this.service = service;
+        this.out = out;
+        this.err = err;
     }
 
     public int parseArgs(String[] args) {

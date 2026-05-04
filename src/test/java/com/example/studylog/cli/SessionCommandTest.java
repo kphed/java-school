@@ -1,5 +1,7 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
 import java.util.Arrays;
 import java.util.Set;
 import java.util.stream.Collectors;
@@ -17,7 +19,10 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 public class SessionCommandTest {
 
     private static record SessionCommandFixture(
-            StudyLogService service, SessionCommand sessionCommand) {
+            StudyLogService service,
+            SessionCommand sessionCommand,
+            StringWriter outString,
+            StringWriter errString) {
 
     }
 
@@ -26,7 +31,7 @@ public class SessionCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
-        String[] args = {"test"};
+        String[] args = { "test" };
         SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
@@ -42,9 +47,9 @@ public class SessionCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForInsufficientAddArg() {
-        String[] invalidArgs1 = {"add", "test1"};
-        String[] invalidArgs2 = {"add", "test1", "test2"};
-        String[] invalidArgs3 = {"add", "test1", "test2", "test3"};
+        String[] invalidArgs1 = { "add", "test1" };
+        String[] invalidArgs2 = { "add", "test1", "test2" };
+        String[] invalidArgs3 = { "add", "test1", "test2", "test3" };
         SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(invalidArgs1));
@@ -58,7 +63,7 @@ public class SessionCommandTest {
         String minutes = "1";
         String notes = "Hello, world";
         String tags = "java,testing";
-        String[] args = {"add", topicName, minutes, notes, tags};
+        String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -71,7 +76,7 @@ public class SessionCommandTest {
         String invalidMinutes = "1";
         String notes = "Hello, world";
         String tags = "java,testing";
-        String[] args = {"add", invalidTopicName, invalidMinutes, notes, tags};
+        String[] args = { "add", invalidTopicName, invalidMinutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -86,7 +91,7 @@ public class SessionCommandTest {
         String minutes = "0";
         String notes = "Hello, world";
         String tags = "java,testing";
-        String[] args = {"add", topicName, minutes, notes, tags};
+        String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -101,7 +106,7 @@ public class SessionCommandTest {
         String minutes = "1";
         String invalidNotes = null;
         String tags = "java,testing";
-        String[] args = {"add", topicName, minutes, invalidNotes, tags};
+        String[] args = { "add", topicName, minutes, invalidNotes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -116,7 +121,7 @@ public class SessionCommandTest {
         String minutes = "1";
         String notes = "Hello, world";
         String invalidTags = ",";
-        String[] args = {"add", topicName, minutes, notes, invalidTags};
+        String[] args = { "add", topicName, minutes, notes, invalidTags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -131,7 +136,7 @@ public class SessionCommandTest {
         String minutes = "1";
         String notes = "Hello, world";
         String tags = "java,testing";
-        String[] args = {"add", topicName, minutes, notes, tags};
+        String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -157,7 +162,7 @@ public class SessionCommandTest {
         int minutes = 1;
         String notes = "Hello, world";
         Set<String> tags = Set.of("java", "testing");
-        String[] args = {"list"};
+        String[] args = { "list" };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
 
@@ -171,7 +176,16 @@ public class SessionCommandTest {
 
     private SessionCommandFixture newSessionCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        StringWriter outString = new StringWriter();
+        StringWriter errString = new StringWriter();
 
-        return new SessionCommandFixture(service, new SessionCommand(service));
+        return new SessionCommandFixture(
+                service,
+                new SessionCommand(
+                        service,
+                        new PrintWriter(outString, true),
+                        new PrintWriter(errString, true)),
+                outString,
+                errString);
     }
 }

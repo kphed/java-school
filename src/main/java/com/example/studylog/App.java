@@ -1,5 +1,7 @@
 package com.example.studylog;
 
+import java.io.PrintWriter;
+
 import com.example.studylog.application.StudyLogService;
 import com.example.studylog.cli.StudyLogCommandRunner;
 import com.example.studylog.storage.InMemoryStudyLogRepository;
@@ -10,8 +12,13 @@ public class App {
 
     public App() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        PrintWriter out = new PrintWriter(System.out, true);
+        PrintWriter err = new PrintWriter(System.err, true);
+
         this.runner = new StudyLogCommandRunner(
-                service
+                service,
+                out,
+                err
         );
     }
 

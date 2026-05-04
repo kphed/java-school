@@ -1,5 +1,8 @@
 package com.example.studylog.cli;
 
+import java.io.PrintWriter;
+import java.io.StringWriter;
+
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
@@ -9,7 +12,10 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 public class SummaryCommandTest {
 
     private static record SummaryCommandFixture(
-            StudyLogService service, SummaryCommand summaryCommand) {
+            StudyLogService service,
+            SummaryCommand summaryCommand,
+            StringWriter outString,
+            StringWriter errString) {
 
     }
 
@@ -18,7 +24,7 @@ public class SummaryCommandTest {
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
-        String[] args = {"test"};
+        String[] args = { "test" };
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, summaryCommand.parseArgs(args));
@@ -34,7 +40,7 @@ public class SummaryCommandTest {
 
     @Test
     public void parseArgsReturnsSuccessExitCodeForValidWeeklyArgs() {
-        String[] args = {"weekly"};
+        String[] args = { "weekly" };
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
         assertEquals(SUCCESS_EXIT_CODE, summaryCommand.parseArgs(args));
@@ -42,7 +48,16 @@ public class SummaryCommandTest {
 
     private SummaryCommandFixture newSummaryCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        StringWriter outString = new StringWriter();
+        StringWriter errString = new StringWriter();
 
-        return new SummaryCommandFixture(service, new SummaryCommand(service));
+        return new SummaryCommandFixture(
+                service,
+                new SummaryCommand(
+                        service,
+                        new PrintWriter(outString, true),
+                        new PrintWriter(errString, true)),
+                outString,
+                errString);
     }
 }
