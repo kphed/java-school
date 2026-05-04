@@ -6,13 +6,9 @@ import java.io.StringWriter;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import org.junit.jupiter.api.Test;
 
-import com.example.studylog.application.StudyLogService;
-import com.example.studylog.storage.InMemoryStudyLogRepository;
-
 public class SummaryCommandTest {
 
     private static record SummaryCommandFixture(
-            StudyLogService service,
             SummaryCommand summaryCommand,
             StringWriter outStringWriter,
             StringWriter errStringWriter) {
@@ -23,11 +19,21 @@ public class SummaryCommandTest {
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {
         String[] args = { "test" };
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, summaryCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsPrintsErrorMessageForNonExistentCommandArg() {
+        String[] args = { "test" };
+        SummaryCommandFixture fixture = newSummaryCommandFixture();
+
+        fixture.summaryCommand().parseArgs(args);
+
+        assertEquals("Command does not exist", fixture.errStringWriter().toString());
     }
 
     @Test
@@ -39,6 +45,17 @@ public class SummaryCommandTest {
     }
 
     @Test
+    public void parseArgsPrintsErrorMessageForEmptyArgs() {
+        String[] args = {};
+        SummaryCommandFixture fixture = newSummaryCommandFixture();
+
+        fixture.summaryCommand().parseArgs(args);
+
+        assertEquals(StudyLogCommandRunner.buildUsageText(SummaryCommand.COMMAND_USAGE_TEXTS),
+                fixture.errStringWriter().toString());
+    }
+
+    @Test
     public void parseArgsReturnsSuccessExitCodeForValidWeeklyArgs() {
         String[] args = { "weekly" };
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
@@ -46,15 +63,22 @@ public class SummaryCommandTest {
         assertEquals(SUCCESS_EXIT_CODE, summaryCommand.parseArgs(args));
     }
 
+    @Test
+    public void parseArgsPrintsSuccessMessageForValidWeeklyArgs() {
+        String[] args = { "weekly" };
+        SummaryCommandFixture fixture = newSummaryCommandFixture();
+
+        fixture.summaryCommand().parseArgs(args);
+
+        assertEquals("Weekly summary is not available yet", fixture.outStringWriter().toString());
+    }
+
     private SummaryCommandFixture newSummaryCommandFixture() {
-        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
         StringWriter outStringWriter = new StringWriter();
         StringWriter errStringWriter = new StringWriter();
 
         return new SummaryCommandFixture(
-                service,
                 new SummaryCommand(
-                        service,
                         new PrintWriter(outStringWriter, true),
                         new PrintWriter(errStringWriter, true)),
                 outStringWriter,

@@ -15,6 +15,7 @@ public class SessionCommand {
             "session add <topic> <minutes> <notes> <tags>",
             "session list");
     public static final int REQUIRED_ADD_ARGS = 4;
+    public static final int REQUIRED_LIST_ARGS = 0;
     private final StudyLogService service;
     private final PrintWriter out;
     private final PrintWriter err;
@@ -36,22 +37,38 @@ public class SessionCommand {
 
         return switch (command) {
             case "add" -> {
-                yield handleAdd(StudyLogCommandRunner.getCommandArgs(args));
+                String[] addArgs = StudyLogCommandRunner.getCommandArgs(args);
+
+                if (addArgs.length != REQUIRED_ADD_ARGS) {
+                    err.printf("Expected %d arguments for 'add' command, received %d", REQUIRED_ADD_ARGS,
+                            addArgs.length);
+
+                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+                }
+
+                yield handleAdd(addArgs);
             }
-            case "list" ->
-                handleList();
-            default ->
-                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            case "list" -> {
+                String[] listArgs = StudyLogCommandRunner.getCommandArgs(args);
+
+                if (listArgs.length != REQUIRED_LIST_ARGS) {
+                    err.printf("Expected %d arguments for 'list' command, received %d", REQUIRED_LIST_ARGS,
+                            listArgs.length);
+
+                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+                }
+
+                yield handleList();
+            }
+            default -> {
+                err.print("Command does not exist");
+
+                yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            }
         };
     }
 
     private int handleAdd(String[] args) {
-        if (args.length < REQUIRED_ADD_ARGS) {
-            err.printf("Expected %d arguments for 'add' command, received %d", REQUIRED_ADD_ARGS, args.length);
-
-            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-        }
-
         try {
             TopicName topicName = new TopicName(args[0]);
             int minutes = Integer.parseInt(args[1]);
@@ -59,7 +76,6 @@ public class SessionCommand {
             Set<String> tags = Set.of(args[3].split(","));
 
             service.addSession(topicName, minutes, notes, tags);
-
             out.print("Successfully added session");
 
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();

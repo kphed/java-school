@@ -9,6 +9,7 @@ public class TopicCommand {
 
     public static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "topic add <name>");
+    public static final int REQUIRED_ADD_ARGS = 1;
     private final StudyLogService service;
     private final PrintWriter out;
     private final PrintWriter err;
@@ -21,7 +22,7 @@ public class TopicCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -30,22 +31,37 @@ public class TopicCommand {
 
         return switch (command) {
             case "add" -> {
-                if (args.length == 1) {
-                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-                }
+                String[] addArgs = StudyLogCommandRunner.getCommandArgs(args);
 
-                try {
-                    service.addTopic(args[1]);
-
-                    yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
-                } catch (IllegalArgumentException exception) {
-                    System.out.print(exception.getMessage());
+                if (addArgs.length != REQUIRED_ADD_ARGS) {
+                    err.printf("Expected %d arguments for 'add' command, received %d", REQUIRED_ADD_ARGS,
+                            addArgs.length);
 
                     yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
                 }
+
+                yield handleAdd(addArgs);
             }
-            default ->
-                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            default -> {
+                err.print("Command does not exist");
+
+                yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            }
         };
+    }
+
+    private int handleAdd(String[] args) {
+        try {
+            String name = args[0];
+
+            service.addTopic(name);
+            out.printf("Successfully added topic with name %s", name);
+
+            return StudyLogCommandRunnerExitStatus.SUCCESS.code();
+        } catch (NullPointerException | IllegalArgumentException exception) {
+            err.print(exception.getMessage());
+
+            return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        }
     }
 }

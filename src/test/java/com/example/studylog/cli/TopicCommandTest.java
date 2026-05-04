@@ -33,7 +33,18 @@ public class TopicCommandTest {
     }
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
+    public void parseArgsPrintsErrorMessageForEmptyArgs() {
+        String[] args = {};
+        TopicCommandFixture fixture = newTopicCommandFixture();
+
+        fixture.topicCommand().parseArgs(args);
+
+        assertEquals(StudyLogCommandRunner.buildUsageText(TopicCommand.COMMAND_USAGE_TEXTS),
+                fixture.errStringWriter().toString());
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {
         String[] args = { "test" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
 
@@ -41,27 +52,84 @@ public class TopicCommandTest {
     }
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForAddCommandWithoutNameArg() {
-        String[] args = { "add" };
+    public void parseArgsPrintsErrorMessageForNonExistentCommandArg() {
+        String[] args = { "test" };
+        TopicCommandFixture fixture = newTopicCommandFixture();
+
+        fixture.topicCommand().parseArgs(args);
+
+        assertEquals("Command does not exist", fixture.errStringWriter().toString());
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForInvalidNumberOfAddArgs() {
+        String[] invalidArgs1 = { "add" };
+        String[] invalidArgs2 = { "add", "test1", "test2" };
         TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
+
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(invalidArgs1));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(invalidArgs2));
+    }
+
+    @Test
+    public void parseArgsPrintsErrorMessageForInvalidNumberOfAddArgs() {
+        String[] invalidArgs1 = { "add" };
+        String[] invalidArgs2 = { "add", "test1", "test2" };
+        String[] invalidAddArgs1 = StudyLogCommandRunner.getCommandArgs(invalidArgs1);
+        String[] invalidAddArgs2 = StudyLogCommandRunner.getCommandArgs(invalidArgs2);
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        TopicCommand topicCommand = fixture.topicCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Expected %d arguments for 'add' command, received %d";
+
+        topicCommand.parseArgs(invalidArgs1);
+
+        assertEquals(String.format(expectedErrorMessage, TopicCommand.REQUIRED_ADD_ARGS, invalidAddArgs1.length),
+                errStringWriter.toString());
+
+        errStringWriter.getBuffer().setLength(0);
+        topicCommand.parseArgs(invalidArgs2);
+
+        assertEquals(String.format(expectedErrorMessage, TopicCommand.REQUIRED_ADD_ARGS, invalidAddArgs2.length),
+                errStringWriter.toString());
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForAddWithNullNameArg() {
+        String[] args = { "add", null };
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        TopicCommand topicCommand = fixture.topicCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
     }
 
     @Test
-    public void parseArgsReturnsSuccessExitCodeForAddCommandWithNameArg() {
-        String[] args = { "add", "name" };
-        TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
+    public void parseArgsPrintsErrorMessageForAddWithNullNameArg() {
+        String[] args = { "add", null };
+        TopicCommandFixture fixture = newTopicCommandFixture();
 
-        assertEquals(SUCCESS_EXIT_CODE, topicCommand.parseArgs(args));
+        fixture.topicCommand().parseArgs(args);
+
+        assertEquals("value must not be null", fixture.errStringWriter().toString());
     }
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForAddCommandWithEmptyNameArg() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForAddWithEmptyNameArg() {
         String[] args = { "add", "" };
-        TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        TopicCommand topicCommand = fixture.topicCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, topicCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsPrintsErrorMessageForAddWithEmptyNameArg() {
+        String[] args = { "add", "" };
+        TopicCommandFixture fixture = newTopicCommandFixture();
+
+        fixture.topicCommand().parseArgs(args);
+
+        assertEquals("value must not be blank", fixture.errStringWriter().toString());
     }
 
     @Test
@@ -70,15 +138,47 @@ public class TopicCommandTest {
         String[] args = { "add", nameArg };
         TopicCommandFixture fixture = newTopicCommandFixture();
         StudyLogService service = fixture.service();
-        int exitCode = fixture.topicCommand().parseArgs(args);
 
-        assertEquals(SUCCESS_EXIT_CODE, exitCode);
+        assertEquals(SUCCESS_EXIT_CODE, fixture.topicCommand().parseArgs(args));
         assertTrue(service.listTopics().stream().anyMatch(topic -> topic.name().value().equals(nameArg)));
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, fixture.topicCommand().parseArgs(args));
     }
 
     @Test
-    public void parseArgsStoresNewTopicForAddCommandWithNameArg() {
+    public void parseArgsPrintsErrorMessageForDuplicateTopicName() {
+        String nameArg = "name";
+        String[] args = { "add", nameArg };
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        TopicCommand topicCommand = fixture.topicCommand();
+
+        topicCommand.parseArgs(args);
+        topicCommand.parseArgs(args);
+
+        assertEquals("topic must not exist", fixture.errStringWriter().toString());
+    }
+
+    @Test
+    public void parseArgsReturnsSuccessExitCodeForAddWithNameArg() {
+        String[] args = { "add", "name" };
+        TopicCommand topicCommand = newTopicCommandFixture().topicCommand();
+
+        assertEquals(SUCCESS_EXIT_CODE, topicCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsPrintsSuccessMessageForAddWithNameArg() {
+        String topicName = "name";
+        String[] args = { "add", topicName };
+        TopicCommandFixture fixture = newTopicCommandFixture();
+        String expectedSuccessMessage = "Successfully added topic with name %s";
+
+        fixture.topicCommand().parseArgs(args);
+
+        assertEquals(String.format(expectedSuccessMessage, topicName), fixture.outStringWriter().toString());
+    }
+
+    @Test
+    public void parseArgsStoresNewTopicForAddWithNameArg() {
         String nameArg = "name";
         String[] args = { "add", nameArg };
         TopicCommandFixture fixture = newTopicCommandFixture();

@@ -15,13 +15,13 @@ public class StudyLogCommandRunner {
     private final SessionCommand sessionCommand;
     private final SummaryCommand summaryCommand;
     private final List<String> commandUsageTexts;
-    PrintWriter err;
+    private final PrintWriter err;
 
     public StudyLogCommandRunner(StudyLogService service, PrintWriter out, PrintWriter err) {
         this.err = err;
         this.topicCommand = new TopicCommand(service, out, err);
         this.sessionCommand = new SessionCommand(service, out, err);
-        this.summaryCommand = new SummaryCommand(service, out, err);
+        this.summaryCommand = new SummaryCommand(out, err);
         this.commandUsageTexts = Stream
                 .of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS,
                         SummaryCommand.COMMAND_USAGE_TEXTS)
@@ -57,8 +57,11 @@ public class StudyLogCommandRunner {
                 sessionCommand.parseArgs(getCommandArgs(args));
             case "summary" ->
                 summaryCommand.parseArgs(getCommandArgs(args));
-            default ->
-                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            default -> {
+                err.print("Command does not exist");
+
+                yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            }
         };
     }
 

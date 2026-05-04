@@ -30,11 +30,21 @@ public class SessionCommandTest {
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandWithoutNameArg() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {
         String[] args = { "test" };
-        SessionCommand sessionCommand = newSessionCommandFixture().sessionCommand();
+        SessionCommandFixture fixture = newSessionCommandFixture();
 
-        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, fixture.sessionCommand().parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsPrintsErrorMessageForNonExistentCommandArg() {
+        String[] args = { "test" };
+        SessionCommandFixture fixture = newSessionCommandFixture();
+
+        fixture.sessionCommand().parseArgs(args);
+
+        assertEquals("Command does not exist", fixture.errStringWriter().toString());
     }
 
     @Test
@@ -49,9 +59,8 @@ public class SessionCommandTest {
     public void parseArgsPrintsErrorMessageForEmptyArgs() {
         String[] args = {};
         SessionCommandFixture fixture = newSessionCommandFixture();
-        SessionCommand sessionCommand = fixture.sessionCommand();
 
-        sessionCommand.parseArgs(args);
+        fixture.sessionCommand().parseArgs(args);
 
         assertEquals(StudyLogCommandRunner.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS),
                 fixture.errStringWriter().toString());
@@ -70,10 +79,15 @@ public class SessionCommandTest {
     }
 
     @Test
-    public void parseArgsPrintsErrorMessageForInsufficientAddArg() {
+    public void parseArgsPrintsErrorMessageForInvalidNumberOfAddArgs() {
         String[] invalidArgs1 = { "add", "test1" };
+        String[] invalidAddArgs1 = StudyLogCommandRunner.getCommandArgs(invalidArgs1);
         String[] invalidArgs2 = { "add", "test1", "test2" };
+        String[] invalidAddArgs2 = StudyLogCommandRunner.getCommandArgs(invalidArgs2);
         String[] invalidArgs3 = { "add", "test1", "test2", "test3" };
+        String[] invalidAddArgs3 = StudyLogCommandRunner.getCommandArgs(invalidArgs3);
+        String[] invalidArgs4 = { "add", "test1", "test2", "test3", "test4", "test5" };
+        String[] invalidAddArgs4 = StudyLogCommandRunner.getCommandArgs(invalidArgs4);
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
         StringWriter errStringWriter = fixture.errStringWriter();
@@ -81,19 +95,25 @@ public class SessionCommandTest {
 
         sessionCommand.parseArgs(invalidArgs1);
 
-        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 1),
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, invalidAddArgs1.length),
                 errStringWriter.toString());
 
         clearStringWriterBuffer(errStringWriter);
         sessionCommand.parseArgs(invalidArgs2);
 
-        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 2),
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, invalidAddArgs2.length),
                 errStringWriter.toString());
 
         clearStringWriterBuffer(errStringWriter);
         sessionCommand.parseArgs(invalidArgs3);
 
-        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 3),
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, invalidAddArgs3.length),
+                errStringWriter.toString());
+
+        clearStringWriterBuffer(errStringWriter);
+        sessionCommand.parseArgs(invalidArgs4);
+
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, invalidAddArgs4.length),
                 errStringWriter.toString());
     }
 

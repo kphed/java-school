@@ -3,25 +3,22 @@ package com.example.studylog.cli;
 import java.io.PrintWriter;
 import java.util.List;
 
-import com.example.studylog.application.StudyLogService;
-
 public class SummaryCommand {
 
     public static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "summary weekly");
-    private final StudyLogService service;
+    public static final int REQUIRED_WEEKLY_ARGS = 0;
     private final PrintWriter out;
     private final PrintWriter err;
 
-    public SummaryCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
-        this.service = service;
+    public SummaryCommand(PrintWriter out, PrintWriter err) {
         this.out = out;
         this.err = err;
     }
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -30,12 +27,24 @@ public class SummaryCommand {
 
         return switch (command) {
             case "weekly" -> {
-                System.out.print("Weekly summary is not available yet");
+                String[] weeklyArgs = StudyLogCommandRunner.getCommandArgs(args);
+
+                if (weeklyArgs.length != REQUIRED_WEEKLY_ARGS) {
+                    err.printf("Expected %d arguments for 'weekly' command, received %d", REQUIRED_WEEKLY_ARGS,
+                            weeklyArgs.length);
+
+                    yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+                }
+
+                out.print("Weekly summary is not available yet");
 
                 yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
             }
-            default ->
-                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            default -> {
+                err.print("Command does not exist");
+
+                yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+            }
         };
     }
 

@@ -19,6 +19,8 @@ public class StudyLogCommandRunnerTest {
 
     }
 
+    private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
     @Test
     public void buildUsageTextRejectsNullTexts() {
         IllegalArgumentException exception = assertThrows(
@@ -50,21 +52,40 @@ public class StudyLogCommandRunnerTest {
     }
 
     @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {
+        String[] args = { "test" };
+        StudyLogCommandRunner runner = newStudyLogCommandRunnerFixture().runner();
+
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, runner.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsPrintsErrorMessageForNonExistentCommandArg() {
+        String[] args = { "test" };
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+
+        fixture.runner().parseArgs(args);
+
+        assertEquals("Command does not exist", fixture.errStringWriter().toString());
+    }
+
+    @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForEmptyArgs() {
         String[] args = {};
         StudyLogCommandRunner runner = newStudyLogCommandRunnerFixture().runner();
 
-        assertEquals(StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code(), runner.parseArgs(args));
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, runner.parseArgs(args));
     }
 
     @Test
     public void parseArgsPrintsErrorMessageForEmptyArgs() {
         String[] args = {};
         StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+        StudyLogCommandRunner runner = fixture.runner();
 
-        fixture.runner().parseArgs(args);
+        runner.parseArgs(args);
 
-        assertEquals(StudyLogCommandRunner.buildUsageText(fixture.runner().commandUsageTexts()),
+        assertEquals(StudyLogCommandRunner.buildUsageText(runner.commandUsageTexts()),
                 fixture.errStringWriter().toString());
     }
 
