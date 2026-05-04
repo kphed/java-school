@@ -23,13 +23,15 @@ public class SummaryCommand {
 
         String command = args[0];
 
-        switch (command) {
-            case "weekly": {
+        return switch (command) {
+            case "weekly" -> {
+                System.out.println("Weekly summary is not available yet");
+
+                yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
             }
-            default: {
-                return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
-            }
-        }
+            default ->
+                StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+        };
     }
 
 }

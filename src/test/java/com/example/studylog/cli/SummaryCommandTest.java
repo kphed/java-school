@@ -13,6 +13,7 @@ public class SummaryCommandTest {
 
     }
 
+    private static final int SUCCESS_EXIT_CODE = StudyLogCommandRunnerExitStatus.SUCCESS.code();
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
 
     @Test
@@ -29,6 +30,14 @@ public class SummaryCommandTest {
         SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, summaryCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsReturnsSuccessExitCodeForValidWeeklyArgs() {
+        String[] args = {"weekly"};
+        SummaryCommand summaryCommand = newSummaryCommandFixture().summaryCommand();
+
+        assertEquals(SUCCESS_EXIT_CODE, summaryCommand.parseArgs(args));
     }
 
     private SummaryCommandFixture newSummaryCommandFixture() {
