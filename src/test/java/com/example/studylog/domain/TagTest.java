@@ -12,18 +12,16 @@ public class TagTest {
     @Test
     public void valueThrowsIfNull() {
         String invalidValue = null;
-        NullPointerException exception
-                = assertThrows(NullPointerException.class, () -> new Tag(invalidValue));
+        NullPointerException exception = assertThrows(NullPointerException.class, () -> new Tag(invalidValue));
         String expectedExceptionMessage = "value must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", " ", "   ", "\t", "\n", "\r\n"})
+    @ValueSource(strings = { "", " ", "   ", "\t", "\n", "\r\n" })
     public void valueThrowsIfBlank(String invalidValue) {
-        IllegalArgumentException exception
-                = assertThrows(IllegalArgumentException.class, () -> new Tag(invalidValue));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new Tag(invalidValue));
         String expectedExceptionMessage = "value must not be blank";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -31,11 +29,11 @@ public class TagTest {
 
     @ParameterizedTest
     @CsvSource({
-        "' Java ', java",
-        "'\tJava\n', java",
-        "'Cafe\u0301', café",
-        "'JAVA', java",
-        "'java\nspring', java spring"
+            "' Java ', java",
+            "'\tJava\n', java",
+            "'Cafe\u0301', café",
+            "'JAVA', java",
+            "'java\nspring', java spring"
     })
     public void valueReturnsNormalizedValueSetAtConstruction(
             String unnormalizedValue, String normalizedValue) {

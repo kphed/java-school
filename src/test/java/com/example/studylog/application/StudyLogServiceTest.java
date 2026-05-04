@@ -22,7 +22,8 @@ public class StudyLogServiceTest {
     @Test
     public void constructorShouldRejectNullRepository() {
         InMemoryStudyLogRepository invalidRepository = null;
-        NullPointerException exception = assertThrows(NullPointerException.class, () -> new StudyLogService(invalidRepository));
+        NullPointerException exception = assertThrows(NullPointerException.class,
+                () -> new StudyLogService(invalidRepository));
         String expectedExceptionMessage = "repository must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -35,7 +36,8 @@ public class StudyLogServiceTest {
 
         service.addTopic(topicName);
 
-        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> service.addTopic(topicName));
+        IllegalArgumentException exception = assertThrows(IllegalArgumentException.class,
+                () -> service.addTopic(topicName));
         String expectedExceptionMessage = "topic must not exist";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -79,7 +81,8 @@ public class StudyLogServiceTest {
 
         assertFalse(topics.stream().anyMatch(topic -> topic.name().value().equals(topicName.value())));
 
-        NoSuchElementException exception = assertThrows(NoSuchElementException.class, () -> service.addSession(topicName, minutes, notes, tags));
+        NoSuchElementException exception = assertThrows(NoSuchElementException.class,
+                () -> service.addSession(topicName, minutes, notes, tags));
         String expectedExceptionMessage = "topic must exist for topicName";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
@@ -177,7 +180,8 @@ public class StudyLogServiceTest {
         assertEquals(0, service.listTopics().size());
 
         TopicName invalidTopicName = new TopicName("test");
-        NoSuchElementException exception = assertThrows(NoSuchElementException.class, () -> service.listSessionsForTopic(invalidTopicName));
+        NoSuchElementException exception = assertThrows(NoSuchElementException.class,
+                () -> service.listSessionsForTopic(invalidTopicName));
         String expectedExceptionMessage = "topic must exist for topicName";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());

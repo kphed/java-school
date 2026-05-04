@@ -13,8 +13,7 @@ public class StudySessionIdTest {
         UUID invalidValue = null;
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new StudySessionId(invalidValue)
-        );
+                () -> new StudySessionId(invalidValue));
         String expectedExceptionMessage = "value must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());

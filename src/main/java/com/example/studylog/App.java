@@ -18,8 +18,7 @@ public class App {
         this.runner = new StudyLogCommandRunner(
                 service,
                 out,
-                err
-        );
+                err);
     }
 
     public static void main(String[] args) {

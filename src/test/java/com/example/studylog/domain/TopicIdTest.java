@@ -13,8 +13,7 @@ public class TopicIdTest {
         UUID invalidValue = null;
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new TopicId(invalidValue)
-        );
+                () -> new TopicId(invalidValue));
         String expectedExceptionMessage = "value must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());

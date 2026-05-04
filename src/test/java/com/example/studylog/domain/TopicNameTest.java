@@ -21,7 +21,7 @@ public class TopicNameTest {
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"", " ", "   ", "\t", "\n", "\r\n"})
+    @ValueSource(strings = { "", " ", "   ", "\t", "\n", "\r\n" })
     public void valueThrowsIfBlank(String invalidValue) {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
@@ -33,11 +33,11 @@ public class TopicNameTest {
 
     @ParameterizedTest
     @CsvSource({
-        "' Java ', Java",
-        "'\tJava\n', Java",
-        "'Cafe\u0301', Café",
-        "'JAVA', JAVA",
-        "'java\nspring', java spring"
+            "' Java ', Java",
+            "'\tJava\n', Java",
+            "'Cafe\u0301', Café",
+            "'JAVA', JAVA",
+            "'java\nspring', java spring"
     })
     public void valueReturnsValueSetAtConstruction(String unnormalizedValue, String normalizedValue) {
         TopicName topicName = new TopicName(unnormalizedValue);
@@ -47,11 +47,11 @@ public class TopicNameTest {
 
     @ParameterizedTest
     @CsvSource({
-        "' Java ', java",
-        "'\tJava\n', java",
-        "'Cafe\u0301', café",
-        "'JAVA', java",
-        "'java\nspring', java spring"
+            "' Java ', java",
+            "'\tJava\n', java",
+            "'Cafe\u0301', café",
+            "'JAVA', java",
+            "'java\nspring', java spring"
     })
     public void lookupKeyReturnsNormalizedLowercaseValue(String unnormalizedValue, String normalizedValue) {
         TopicName topicName = new TopicName(unnormalizedValue);
