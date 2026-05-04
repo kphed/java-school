@@ -1,11 +1,10 @@
 package com.example.studylog.cli;
 
-import java.util.Arrays;
 import java.util.List;
 
+import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
-import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
 public class CommandHelperTest {
@@ -45,7 +44,7 @@ public class CommandHelperTest {
     String[] commandArgs = { "command", "arg" };
     String[] expectedArgs = { "arg" };
 
-    assertTrue(Arrays.equals(expectedArgs, CommandHelper.getCommandArgs(commandArgs)));
+    assertArrayEquals(expectedArgs, CommandHelper.getCommandArgs(commandArgs));
   }
 
   @Test
@@ -53,6 +52,6 @@ public class CommandHelperTest {
     String[] commandArgs = { "command" };
     String[] expectedArgs = {};
 
-    assertTrue(Arrays.equals(expectedArgs, CommandHelper.getCommandArgs(commandArgs)));
+    assertArrayEquals(expectedArgs, CommandHelper.getCommandArgs(commandArgs));
   }
 }
