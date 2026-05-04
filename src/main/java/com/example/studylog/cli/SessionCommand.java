@@ -28,7 +28,7 @@ public class SessionCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.print(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -37,7 +37,7 @@ public class SessionCommand {
 
         return switch (command) {
             case "add" -> {
-                String[] addArgs = StudyLogCommandRunner.getCommandArgs(args);
+                String[] addArgs = CommandHelper.getCommandArgs(args);
 
                 if (addArgs.length != REQUIRED_ADD_ARGS) {
                     err.printf("Expected %d arguments for 'add' command, received %d", REQUIRED_ADD_ARGS,
@@ -49,7 +49,7 @@ public class SessionCommand {
                 yield handleAdd(addArgs);
             }
             case "list" -> {
-                String[] listArgs = StudyLogCommandRunner.getCommandArgs(args);
+                String[] listArgs = CommandHelper.getCommandArgs(args);
 
                 if (listArgs.length != REQUIRED_LIST_ARGS) {
                     err.printf("Expected %d arguments for 'list' command, received %d", REQUIRED_LIST_ARGS,

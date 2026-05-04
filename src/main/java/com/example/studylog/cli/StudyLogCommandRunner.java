@@ -1,7 +1,6 @@
 package com.example.studylog.cli;
 
 import java.io.PrintWriter;
-import java.util.Arrays;
 import java.util.Collection;
 import java.util.List;
 import java.util.stream.Collectors;
@@ -29,21 +28,9 @@ public class StudyLogCommandRunner {
                 .collect(Collectors.toList());
     }
 
-    public static String buildUsageText(List<String> texts) {
-        if (texts == null) {
-            throw new IllegalArgumentException("texts must not be null");
-        }
-
-        if (texts.isEmpty()) {
-            return "";
-        }
-
-        return String.join("\n", texts);
-    }
-
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(buildUsageText(commandUsageTexts));
+            err.print(CommandHelper.buildUsageText(commandUsageTexts));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -52,11 +39,11 @@ public class StudyLogCommandRunner {
 
         return switch (command) {
             case "topic" ->
-                topicCommand.parseArgs(getCommandArgs(args));
+                topicCommand.parseArgs(CommandHelper.getCommandArgs(args));
             case "session" ->
-                sessionCommand.parseArgs(getCommandArgs(args));
+                sessionCommand.parseArgs(CommandHelper.getCommandArgs(args));
             case "summary" ->
-                summaryCommand.parseArgs(getCommandArgs(args));
+                summaryCommand.parseArgs(CommandHelper.getCommandArgs(args));
             default -> {
                 err.print("Command does not exist");
 
@@ -67,9 +54,5 @@ public class StudyLogCommandRunner {
 
     public List<String> commandUsageTexts() {
         return List.copyOf(commandUsageTexts);
-    }
-
-    public static String[] getCommandArgs(String[] args) {
-        return Arrays.copyOfRange(args, 1, args.length);
     }
 }

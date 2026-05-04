@@ -51,7 +51,7 @@ public class SummaryCommandTest {
 
         fixture.summaryCommand().parseArgs(args);
 
-        assertEquals(StudyLogCommandRunner.buildUsageText(SummaryCommand.COMMAND_USAGE_TEXTS),
+        assertEquals(CommandHelper.buildUsageText(SummaryCommand.COMMAND_USAGE_TEXTS),
                 fixture.errStringWriter().toString());
     }
 

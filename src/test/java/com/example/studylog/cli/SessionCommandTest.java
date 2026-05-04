@@ -62,7 +62,7 @@ public class SessionCommandTest {
 
         fixture.sessionCommand().parseArgs(args);
 
-        assertEquals(StudyLogCommandRunner.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS),
+        assertEquals(CommandHelper.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS),
                 fixture.errStringWriter().toString());
     }
 
@@ -81,13 +81,13 @@ public class SessionCommandTest {
     @Test
     public void parseArgsPrintsErrorMessageForInvalidNumberOfAddArgs() {
         String[] invalidArgs1 = { "add", "test1" };
-        String[] invalidAddArgs1 = StudyLogCommandRunner.getCommandArgs(invalidArgs1);
+        String[] invalidAddArgs1 = CommandHelper.getCommandArgs(invalidArgs1);
         String[] invalidArgs2 = { "add", "test1", "test2" };
-        String[] invalidAddArgs2 = StudyLogCommandRunner.getCommandArgs(invalidArgs2);
+        String[] invalidAddArgs2 = CommandHelper.getCommandArgs(invalidArgs2);
         String[] invalidArgs3 = { "add", "test1", "test2", "test3" };
-        String[] invalidAddArgs3 = StudyLogCommandRunner.getCommandArgs(invalidArgs3);
+        String[] invalidAddArgs3 = CommandHelper.getCommandArgs(invalidArgs3);
         String[] invalidArgs4 = { "add", "test1", "test2", "test3", "test4", "test5" };
-        String[] invalidAddArgs4 = StudyLogCommandRunner.getCommandArgs(invalidArgs4);
+        String[] invalidAddArgs4 = CommandHelper.getCommandArgs(invalidArgs4);
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
         StringWriter errStringWriter = fixture.errStringWriter();

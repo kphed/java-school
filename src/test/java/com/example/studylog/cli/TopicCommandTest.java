@@ -39,7 +39,7 @@ public class TopicCommandTest {
 
         fixture.topicCommand().parseArgs(args);
 
-        assertEquals(StudyLogCommandRunner.buildUsageText(TopicCommand.COMMAND_USAGE_TEXTS),
+        assertEquals(CommandHelper.buildUsageText(TopicCommand.COMMAND_USAGE_TEXTS),
                 fixture.errStringWriter().toString());
     }
 
@@ -75,8 +75,8 @@ public class TopicCommandTest {
     public void parseArgsPrintsErrorMessageForInvalidNumberOfAddArgs() {
         String[] invalidArgs1 = { "add" };
         String[] invalidArgs2 = { "add", "test1", "test2" };
-        String[] invalidAddArgs1 = StudyLogCommandRunner.getCommandArgs(invalidArgs1);
-        String[] invalidAddArgs2 = StudyLogCommandRunner.getCommandArgs(invalidArgs2);
+        String[] invalidAddArgs1 = CommandHelper.getCommandArgs(invalidArgs1);
+        String[] invalidAddArgs2 = CommandHelper.getCommandArgs(invalidArgs2);
         TopicCommandFixture fixture = newTopicCommandFixture();
         TopicCommand topicCommand = fixture.topicCommand();
         StringWriter errStringWriter = fixture.errStringWriter();

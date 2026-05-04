@@ -18,7 +18,7 @@ public class SummaryCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.print(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -27,7 +27,7 @@ public class SummaryCommand {
 
         return switch (command) {
             case "weekly" -> {
-                String[] weeklyArgs = StudyLogCommandRunner.getCommandArgs(args);
+                String[] weeklyArgs = CommandHelper.getCommandArgs(args);
 
                 if (weeklyArgs.length != REQUIRED_WEEKLY_ARGS) {
                     err.printf("Expected %d arguments for 'weekly' command, received %d", REQUIRED_WEEKLY_ARGS,
