@@ -14,6 +14,7 @@ public class SessionCommand {
     public static final List<String> COMMAND_USAGE_TEXTS = List.of(
             "session add <topic> <minutes> <notes> <tags>",
             "session list");
+    public static final int REQUIRED_ADD_ARGS = 4;
     private final StudyLogService service;
     private final PrintWriter out;
     private final PrintWriter err;
@@ -26,7 +27,7 @@ public class SessionCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.println(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -45,7 +46,9 @@ public class SessionCommand {
     }
 
     private int handleAdd(String[] args) {
-        if (args.length < 4) {
+        if (args.length < REQUIRED_ADD_ARGS) {
+            err.printf("Expected %d arguments for 'add' command, received %d", REQUIRED_ADD_ARGS, args.length);
+
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
 
@@ -57,9 +60,11 @@ public class SessionCommand {
 
             service.addSession(topicName, minutes, notes, tags);
 
+            out.print("Successfully added session");
+
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();
         } catch (NullPointerException | IllegalArgumentException | NoSuchElementException exception) {
-            System.out.println(exception.getMessage());
+            err.printf("Encountered an exception for 'add' command: %s", exception.getMessage());
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -83,7 +88,7 @@ public class SessionCommand {
             }).toList());
         }
 
-        System.out.println(output);
+        out.print(output);
 
         return StudyLogCommandRunnerExitStatus.SUCCESS.code();
     }

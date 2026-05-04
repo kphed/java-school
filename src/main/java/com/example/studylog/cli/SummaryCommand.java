@@ -21,7 +21,7 @@ public class SummaryCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.println(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            System.out.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -30,7 +30,7 @@ public class SummaryCommand {
 
         return switch (command) {
             case "weekly" -> {
-                System.out.println("Weekly summary is not available yet");
+                System.out.print("Weekly summary is not available yet");
 
                 yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
             }

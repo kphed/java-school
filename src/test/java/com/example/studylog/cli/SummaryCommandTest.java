@@ -14,8 +14,8 @@ public class SummaryCommandTest {
     private static record SummaryCommandFixture(
             StudyLogService service,
             SummaryCommand summaryCommand,
-            StringWriter outString,
-            StringWriter errString) {
+            StringWriter outStringWriter,
+            StringWriter errStringWriter) {
 
     }
 
@@ -48,16 +48,16 @@ public class SummaryCommandTest {
 
     private SummaryCommandFixture newSummaryCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        StringWriter outString = new StringWriter();
-        StringWriter errString = new StringWriter();
+        StringWriter outStringWriter = new StringWriter();
+        StringWriter errStringWriter = new StringWriter();
 
         return new SummaryCommandFixture(
                 service,
                 new SummaryCommand(
                         service,
-                        new PrintWriter(outString, true),
-                        new PrintWriter(errString, true)),
-                outString,
-                errString);
+                        new PrintWriter(outStringWriter, true),
+                        new PrintWriter(errStringWriter, true)),
+                outStringWriter,
+                errStringWriter);
     }
 }

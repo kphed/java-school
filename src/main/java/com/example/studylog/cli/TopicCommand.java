@@ -21,7 +21,7 @@ public class TopicCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.println(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
+            System.out.print(StudyLogCommandRunner.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -39,7 +39,7 @@ public class TopicCommand {
 
                     yield StudyLogCommandRunnerExitStatus.SUCCESS.code();
                 } catch (IllegalArgumentException exception) {
-                    System.out.println(exception.getMessage());
+                    System.out.print(exception.getMessage());
 
                     yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
                 }

@@ -53,12 +53,12 @@ public class StudyLogCommandRunnerTest {
 
     private static StudyLogCommandRunner newRunner() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        StringWriter outString = new StringWriter();
-        StringWriter errString = new StringWriter();
+        StringWriter outStringWriter = new StringWriter();
+        StringWriter errStringWriter = new StringWriter();
 
         return new StudyLogCommandRunner(
                 service,
-                new PrintWriter(outString, true),
-                new PrintWriter(errString, true));
+                new PrintWriter(outStringWriter, true),
+                new PrintWriter(errStringWriter, true));
     }
 }

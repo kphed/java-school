@@ -20,7 +20,9 @@ public class StudyLogCommandRunner {
         this.topicCommand = new TopicCommand(service, out, err);
         this.sessionCommand = new SessionCommand(service, out, err);
         this.summaryCommand = new SummaryCommand(service, out, err);
-        this.commandUsageTexts = Stream.of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS, SummaryCommand.COMMAND_USAGE_TEXTS)
+        this.commandUsageTexts = Stream
+                .of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS,
+                        SummaryCommand.COMMAND_USAGE_TEXTS)
                 .flatMap(Collection::stream)
                 .collect(Collectors.toList());
     }
@@ -39,7 +41,7 @@ public class StudyLogCommandRunner {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            System.out.println(buildUsageText(commandUsageTexts));
+            System.out.print(buildUsageText(commandUsageTexts));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }

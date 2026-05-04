@@ -21,8 +21,8 @@ public class SessionCommandTest {
     private static record SessionCommandFixture(
             StudyLogService service,
             SessionCommand sessionCommand,
-            StringWriter outString,
-            StringWriter errString) {
+            StringWriter outStringWriter,
+            StringWriter errStringWriter) {
 
     }
 
@@ -46,6 +46,18 @@ public class SessionCommandTest {
     }
 
     @Test
+    public void parseArgsPrintsErrorMessageForEmptyArgs() {
+        String[] args = {};
+        SessionCommandFixture fixture = newSessionCommandFixture();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+
+        sessionCommand.parseArgs(args);
+
+        assertEquals(StudyLogCommandRunner.buildUsageText(SessionCommand.COMMAND_USAGE_TEXTS),
+                fixture.errStringWriter().toString());
+    }
+
+    @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForInsufficientAddArg() {
         String[] invalidArgs1 = { "add", "test1" };
         String[] invalidArgs2 = { "add", "test1", "test2" };
@@ -58,6 +70,34 @@ public class SessionCommandTest {
     }
 
     @Test
+    public void parseArgsPrintsErrorMessageForInsufficientAddArg() {
+        String[] invalidArgs1 = { "add", "test1" };
+        String[] invalidArgs2 = { "add", "test1", "test2" };
+        String[] invalidArgs3 = { "add", "test1", "test2", "test3" };
+        SessionCommandFixture fixture = newSessionCommandFixture();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Expected %d arguments for 'add' command, received %d";
+
+        sessionCommand.parseArgs(invalidArgs1);
+
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 1),
+                errStringWriter.toString());
+
+        clearStringWriterBuffer(errStringWriter);
+        sessionCommand.parseArgs(invalidArgs2);
+
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 2),
+                errStringWriter.toString());
+
+        clearStringWriterBuffer(errStringWriter);
+        sessionCommand.parseArgs(invalidArgs3);
+
+        assertEquals(String.format(expectedErrorMessage, SessionCommand.REQUIRED_ADD_ARGS, 3),
+                errStringWriter.toString());
+    }
+
+    @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentTopicAddArg() {
         String topicName = "test";
         String minutes = "1";
@@ -66,8 +106,11 @@ public class SessionCommandTest {
         String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Encountered an exception for 'add' command: %s";
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(String.format(expectedErrorMessage, "topic must exist for topicName"), errStringWriter.toString());
     }
 
     @Test
@@ -79,10 +122,13 @@ public class SessionCommandTest {
         String[] args = { "add", invalidTopicName, invalidMinutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Encountered an exception for 'add' command: %s";
 
         fixture.service().addTopic("test");
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(String.format(expectedErrorMessage, "value must not be null"), errStringWriter.toString());
     }
 
     @Test
@@ -94,10 +140,13 @@ public class SessionCommandTest {
         String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Encountered an exception for 'add' command: %s";
 
         fixture.service().addTopic(topicName);
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(String.format(expectedErrorMessage, "minutes must be greater than 0"), errStringWriter.toString());
     }
 
     @Test
@@ -109,10 +158,13 @@ public class SessionCommandTest {
         String[] args = { "add", topicName, minutes, invalidNotes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Encountered an exception for 'add' command: %s";
 
         fixture.service().addTopic(topicName);
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(String.format(expectedErrorMessage, "notes must not be null"), errStringWriter.toString());
     }
 
     @Test
@@ -124,10 +176,13 @@ public class SessionCommandTest {
         String[] args = { "add", topicName, minutes, notes, invalidTags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter errStringWriter = fixture.errStringWriter();
+        String expectedErrorMessage = "Encountered an exception for 'add' command: %s";
 
         fixture.service().addTopic(topicName);
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+        assertEquals(String.format(expectedErrorMessage, "tags must not be empty"), errStringWriter.toString());
     }
 
     @Test
@@ -139,12 +194,15 @@ public class SessionCommandTest {
         String[] args = { "add", topicName, minutes, notes, tags };
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter out = fixture.outStringWriter();
+        String expectedSuccessMessage = "Successfully added session";
 
         fixture.service().addTopic(topicName);
 
         assertTrue(fixture.service().listSessions().isEmpty());
         assertEquals(SUCCESS_EXIT_CODE, sessionCommand.parseArgs(args));
         assertEquals(1, fixture.service().listSessions().size());
+        assertEquals(expectedSuccessMessage, out.toString());
 
         TopicName topicNameRecord = new TopicName(topicName);
         StudySession session = fixture.service().listSessionsForTopic(topicNameRecord).getFirst();
@@ -174,18 +232,40 @@ public class SessionCommandTest {
         assertEquals(SUCCESS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
+    @Test
+    public void parseArgsPrintsSuccessMessageForValidAddArgs() {
+        String topicName = "test";
+        String minutes = "1";
+        String notes = "Hello, world";
+        String tags = "java,testing";
+        String[] args = { "add", topicName, minutes, notes, tags };
+        SessionCommandFixture fixture = newSessionCommandFixture();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+        StringWriter out = fixture.outStringWriter();
+        String expectedSuccessMessage = "Successfully added session";
+
+        fixture.service().addTopic(topicName);
+        sessionCommand.parseArgs(args);
+
+        assertEquals(expectedSuccessMessage, out.toString());
+    }
+
     private SessionCommandFixture newSessionCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        StringWriter outString = new StringWriter();
-        StringWriter errString = new StringWriter();
+        StringWriter outStringWriter = new StringWriter();
+        StringWriter errStringWriter = new StringWriter();
 
         return new SessionCommandFixture(
                 service,
                 new SessionCommand(
                         service,
-                        new PrintWriter(outString, true),
-                        new PrintWriter(errString, true)),
-                outString,
-                errString);
+                        new PrintWriter(outStringWriter, true),
+                        new PrintWriter(errStringWriter, true)),
+                outStringWriter,
+                errStringWriter);
+    }
+
+    private void clearStringWriterBuffer(StringWriter writer) {
+        writer.getBuffer().setLength(0);
     }
 }

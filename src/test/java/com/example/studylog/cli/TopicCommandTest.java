@@ -16,8 +16,8 @@ public class TopicCommandTest {
     private static record TopicCommandFixture(
             StudyLogService service,
             TopicCommand topicCommand,
-            StringWriter outString,
-            StringWriter errString) {
+            StringWriter outStringWriter,
+            StringWriter errStringWriter) {
 
     }
 
@@ -93,16 +93,16 @@ public class TopicCommandTest {
 
     private TopicCommandFixture newTopicCommandFixture() {
         StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        StringWriter outString = new StringWriter();
-        StringWriter errString = new StringWriter();
+        StringWriter outStringWriter = new StringWriter();
+        StringWriter errStringWriter = new StringWriter();
 
         return new TopicCommandFixture(
                 service,
                 new TopicCommand(
                         service,
-                        new PrintWriter(outString, true),
-                        new PrintWriter(errString, true)),
-                outString,
-                errString);
+                        new PrintWriter(outStringWriter, true),
+                        new PrintWriter(errStringWriter, true)),
+                outStringWriter,
+                errStringWriter);
     }
 }
