@@ -41,20 +41,7 @@ public class SessionCommandTest {
     }
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentTopic() {
-        String topicName = "test";
-        String minutes = "1";
-        String notes = "Hello, world";
-        String tags = "java,testing";
-        String[] args = {"add", topicName, minutes, notes, tags};
-        SessionCommandFixture fixture = newSessionCommandFixture();
-        SessionCommand sessionCommand = fixture.sessionCommand();
-
-        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
-    }
-
-    @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForInsufficientAddArgs() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForInsufficientAddArg() {
         String[] invalidArgs1 = {"add", "test1"};
         String[] invalidArgs2 = {"add", "test1", "test2"};
         String[] invalidArgs3 = {"add", "test1", "test2", "test3"};
@@ -66,16 +53,14 @@ public class SessionCommandTest {
     }
 
     @Test
-    public void parseArgsReturnsInvalidArgumentsExitCodeForInvalidMinutesAddArg() {
+    public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentTopicAddArg() {
         String topicName = "test";
-        String minutes = "0";
+        String minutes = "1";
         String notes = "Hello, world";
         String tags = "java,testing";
         String[] args = {"add", topicName, minutes, notes, tags};
         SessionCommandFixture fixture = newSessionCommandFixture();
         SessionCommand sessionCommand = fixture.sessionCommand();
-
-        fixture.service().addTopic(topicName);
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
@@ -91,6 +76,21 @@ public class SessionCommandTest {
         SessionCommand sessionCommand = fixture.sessionCommand();
 
         fixture.service().addTopic("test");
+
+        assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
+    }
+
+    @Test
+    public void parseArgsReturnsInvalidArgumentsExitCodeForInvalidMinutesAddArg() {
+        String topicName = "test";
+        String minutes = "0";
+        String notes = "Hello, world";
+        String tags = "java,testing";
+        String[] args = {"add", topicName, minutes, notes, tags};
+        SessionCommandFixture fixture = newSessionCommandFixture();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+
+        fixture.service().addTopic(topicName);
 
         assertEquals(INVALID_ARGUMENTS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
@@ -149,6 +149,24 @@ public class SessionCommandTest {
         assertEquals(Integer.parseInt(minutes), session.minutes());
         assertEquals(notes, session.notes());
         assertEquals(tagsSet, session.tags());
+    }
+
+    @Test
+    public void parseArgsReturnsSuccessExitCodeForValidListArgs() {
+        String topicName = "test";
+        int minutes = 1;
+        String notes = "Hello, world";
+        Set<String> tags = Set.of("java", "testing");
+        String[] args = {"list"};
+        SessionCommandFixture fixture = newSessionCommandFixture();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+
+        assertEquals(SUCCESS_EXIT_CODE, sessionCommand.parseArgs(args));
+
+        fixture.service().addTopic(topicName);
+        fixture.service().addSession(new TopicName(topicName), minutes, notes, tags);
+
+        assertEquals(SUCCESS_EXIT_CODE, sessionCommand.parseArgs(args));
     }
 
     private SessionCommandFixture newSessionCommandFixture() {

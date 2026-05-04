@@ -5,6 +5,7 @@ import java.util.NoSuchElementException;
 import java.util.Set;
 
 import com.example.studylog.application.StudyLogService;
+import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.TopicName;
 
 public class SessionCommand {
@@ -60,6 +61,25 @@ public class SessionCommand {
     }
 
     private int handleList() {
+        List<StudySession> sessions = service.listSessions();
+        String output;
+
+        if (sessions.isEmpty()) {
+            output = "No sessions found";
+        } else {
+            output = String.join("\n\n", sessions.stream().map(session -> {
+                String sessionOutput = "";
+                sessionOutput += "Topic Name: " + session.topic().name().value() + "\n";
+                sessionOutput += "Minutes: " + Integer.toString(session.minutes()) + "\n";
+                sessionOutput += "Notes: " + session.notes() + "\n";
+                sessionOutput += "Tags: " + session.tags();
+
+                return sessionOutput;
+            }).toList());
+        }
+
+        System.out.println(output);
+
         return StudyLogCommandRunnerExitStatus.SUCCESS.code();
     }
 }
