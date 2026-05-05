@@ -10,6 +10,7 @@ import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.Topic;
 import com.example.studylog.domain.TopicName;
 
+import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
@@ -50,31 +51,25 @@ public class JsonStudyLogRepository implements StudyLogRepository {
     return List.of();
   }
 
-  private List<Topic> accessTopicsFile() {
-    List<Topic> topics;
-
-    if (Files.exists(topicsFilePath)) {
-      topics = new ObjectMapper()
-          .readValue(topicsFilePath.toFile(), new TypeReference<List<Topic>>() {
-          });
-    } else {
-      topics = new ArrayList<>();
+  private <T> T readJsonFile(Path path, TypeReference<T> type, T defaultValue, String exceptionMessage) {
+    if (!Files.exists(path)) {
+      return defaultValue;
     }
 
-    return topics;
+    try {
+      return new ObjectMapper().readValue(path.toFile(), type);
+    } catch (JacksonException e) {
+      throw new StorageException(exceptionMessage, e);
+    }
   }
 
-  private List<StudySession> accessSessionsFile() {
-    List<StudySession> sessions;
+  private List<Topic> readTopicsFile() {
+    return readJsonFile(topicsFilePath, new TypeReference<List<Topic>>() {
+    }, new ArrayList<>(), "failed to read topics file");
+  }
 
-    if (Files.exists(sessionsFilePath)) {
-      sessions = new ObjectMapper()
-          .readValue(sessionsFilePath.toFile(), new TypeReference<List<StudySession>>() {
-          });
-    } else {
-      sessions = new ArrayList<>();
-    }
-
-    return sessions;
+  private List<StudySession> readSessionsFile() {
+    return readJsonFile(sessionsFilePath, new TypeReference<List<StudySession>>() {
+    }, new ArrayList<>(), "failed to read sessions file");
   }
 }
