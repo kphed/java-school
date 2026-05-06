@@ -35,6 +35,7 @@ public class TopicDataTest {
     assertEquals(expectedExceptionMessage, exception.getMessage());
   }
 
+  @Test
   public void idRejectsIfInvalidUUID() {
     String invalidId = "id";
     String name = "java";

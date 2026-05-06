@@ -161,8 +161,21 @@ public class JsonStorageHelperTest {
   }
 
   @Test
+  public void readJsonFileReturnsDefaultValueIfFileDoesNotExist() {
+    Path path = tempDir.resolve("topics.json");
+    TypeReference<List<TopicData>> type = new TypeReference<List<TopicData>>() {
+    };
+    List<TopicData> defaultValue = List.of(new TopicData(UUID.randomUUID().toString(), "java"));
+    String exceptionMessage = "failed to read JSON file";
+
+    List<TopicData> value = STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage);
+
+    assertEquals(defaultValue, value);
+  }
+
+  @Test
   public void readJsonFileReturnsParsedJSONData() throws IOException {
-    Path path = tempDir.resolve("broken.json");
+    Path path = tempDir.resolve("topics.json");
     String id = UUID.randomUUID().toString();
     String name = "java";
 
@@ -175,9 +188,9 @@ public class JsonStorageHelperTest {
     List<TopicData> defaultValue = new ArrayList<>();
     String exceptionMessage = "failed to read JSON file";
     List<TopicData> value = STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage);
-    TopicData expectedTopicData = new TopicData(id, name);
+    List<TopicData> expectedValue = List.of(new TopicData(id, name));
 
-    assertEquals(expectedTopicData, value.getFirst());
+    assertEquals(expectedValue, value);
   }
 
   @Test
@@ -238,7 +251,7 @@ public class JsonStorageHelperTest {
 
   @Test
   public void writeJsonFileWritesDataToDisk() {
-    Path path = tempDir.resolve("broken.json");
+    Path path = tempDir.resolve("topics.json");
     String id = UUID.randomUUID().toString();
     String name = "java";
     List<TopicData> data = new ArrayList<>();
@@ -252,5 +265,18 @@ public class JsonStorageHelperTest {
     String exceptionMessage = "failed to read JSON file";
 
     assertEquals(data, STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage));
+  }
+
+  @Test
+  public void writeJsonFileCreatesFileIfItDoesNotExist() {
+    Path path = tempDir.resolve("topics.json");
+    List<TopicData> data = List.of(new TopicData(UUID.randomUUID().toString(), "java"));
+    String exceptionMessage = "failed to write JSON file";
+
+    assertFalse(Files.exists(path));
+
+    STORAGE_HELPER.writeJsonFile(path, data, exceptionMessage);
+
+    assertTrue(Files.exists(path));
   }
 }
