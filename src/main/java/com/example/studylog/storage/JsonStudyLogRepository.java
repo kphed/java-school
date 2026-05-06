@@ -1,26 +1,44 @@
 package com.example.studylog.storage;
 
-import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.UUID;
 
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.Topic;
+import com.example.studylog.domain.TopicId;
 import com.example.studylog.domain.TopicName;
+import com.example.studylog.storage.dto.TopicData;
 
-import tools.jackson.core.JacksonException;
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 public class JsonStudyLogRepository implements StudyLogRepository {
   private final Path topicsFilePath;
   private final Path sessionsFilePath;
+  private final JsonStorageHelper storageHelper;
 
   public JsonStudyLogRepository(Path topicsFilePath, Path sessionsFilePath) {
+    this(
+        topicsFilePath,
+        sessionsFilePath,
+        new JsonStorageHelper(new ObjectMapper()));
+  }
+
+  JsonStudyLogRepository(Path topicsFilePath, Path sessionsFilePath, JsonStorageHelper storageHelper) {
+    Objects.requireNonNull(topicsFilePath);
+    Objects.requireNonNull(sessionsFilePath);
+    Objects.requireNonNull(storageHelper);
+
     this.topicsFilePath = topicsFilePath;
     this.sessionsFilePath = sessionsFilePath;
+    this.storageHelper = storageHelper;
+
+    createTopicsDirectory();
+    createSessionsDirectory();
   }
 
   @Override
@@ -51,25 +69,40 @@ public class JsonStudyLogRepository implements StudyLogRepository {
     return List.of();
   }
 
-  private <T> T readJsonFile(Path path, TypeReference<T> type, T defaultValue, String exceptionMessage) {
-    if (!Files.exists(path)) {
-      return defaultValue;
-    }
+  private void createTopicsDirectory() {
+    storageHelper.createDirectory(topicsFilePath.getParent(), "failed to create topics directory");
+  }
 
-    try {
-      return new ObjectMapper().readValue(path.toFile(), type);
-    } catch (JacksonException e) {
-      throw new StorageException(exceptionMessage, e);
-    }
+  private void createSessionsDirectory() {
+    storageHelper.createDirectory(sessionsFilePath.getParent(), "failed to create sessions directory");
   }
 
   private List<Topic> readTopicsFile() {
-    return readJsonFile(topicsFilePath, new TypeReference<List<Topic>>() {
+    List<TopicData> topicData = storageHelper.readJsonFile(topicsFilePath, new TypeReference<List<TopicData>>() {
     }, new ArrayList<>(), "failed to read topics file");
+
+    if (topicData.isEmpty()) {
+      return new ArrayList<>();
+    }
+
+    return topicData.stream()
+        .map(data -> {
+          TopicId id = new TopicId(UUID.fromString(data.id()));
+          TopicName name = new TopicName(data.name());
+
+          return new Topic(id, name);
+        })
+        .toList();
+  }
+
+  private void writeTopicsFile(List<TopicData> topicData) {
+    Objects.requireNonNull(topicData);
+
+    storageHelper.writeJsonFile(topicsFilePath, topicData, "failed to write topics file");
   }
 
   private List<StudySession> readSessionsFile() {
-    return readJsonFile(sessionsFilePath, new TypeReference<List<StudySession>>() {
+    return storageHelper.readJsonFile(sessionsFilePath, new TypeReference<List<StudySession>>() {
     }, new ArrayList<>(), "failed to read sessions file");
   }
 }
