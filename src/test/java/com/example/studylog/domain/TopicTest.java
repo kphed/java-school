@@ -17,12 +17,13 @@ public class TopicTest {
     }
 
     @Test
-    public void idCanBeSetInOverloadedConstructor() {
+    public void existingTopicCanBeRecoveredViaOverloadedConstructor() {
         TopicId id = new TopicId(UUID.randomUUID());
-        String name = "Java";
+        TopicName name = new TopicName("Java");
         Topic topic = new Topic(id, name);
 
         assertEquals(id, topic.id());
+        assertEquals(name, topic.name());
     }
 
     @Test

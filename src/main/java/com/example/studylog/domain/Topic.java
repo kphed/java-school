@@ -12,9 +12,9 @@ public class Topic {
         this.name = new TopicName(name);
     }
 
-    public Topic(TopicId id, String name) {
+    public Topic(TopicId id, TopicName name) {
         this.id = id;
-        this.name = new TopicName(name);
+        this.name = name;
     }
 
     public TopicId id() {

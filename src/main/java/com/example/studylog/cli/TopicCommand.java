@@ -58,8 +58,8 @@ public class TopicCommand {
             out.printf("Successfully added topic with name %s", name);
 
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();
-        } catch (NullPointerException | IllegalArgumentException exception) {
-            err.print(exception.getMessage());
+        } catch (NullPointerException | IllegalArgumentException e) {
+            err.print(e.getMessage());
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }

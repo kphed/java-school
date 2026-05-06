@@ -79,8 +79,8 @@ public class SessionCommand {
             out.print("Successfully added session");
 
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();
-        } catch (NullPointerException | IllegalArgumentException | NoSuchElementException exception) {
-            err.printf("Encountered an exception for 'add' command: %s", exception.getMessage());
+        } catch (NullPointerException | IllegalArgumentException | NoSuchElementException e) {
+            err.printf("Encountered an exception for 'add' command: %s", e.getMessage());
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
