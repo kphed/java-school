@@ -12,6 +12,11 @@ public class Topic {
         this.name = new TopicName(name);
     }
 
+    public Topic(TopicId id, String name) {
+        this.id = id;
+        this.name = new TopicName(name);
+    }
+
     public TopicId id() {
         return this.id;
     }
