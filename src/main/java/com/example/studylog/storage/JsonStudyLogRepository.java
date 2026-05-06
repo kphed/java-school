@@ -28,6 +28,7 @@ public class JsonStudyLogRepository implements StudyLogRepository {
         new JsonStorageHelper(new ObjectMapper()));
   }
 
+  // Test/internal constructor for injecting JSON storage dependencies.
   JsonStudyLogRepository(Path topicsFilePath, Path sessionsFilePath, JsonStorageHelper storageHelper) {
     Objects.requireNonNull(topicsFilePath);
     Objects.requireNonNull(sessionsFilePath);
