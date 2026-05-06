@@ -3,6 +3,9 @@ package com.example.studylog.storage;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
@@ -11,6 +14,11 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.io.TempDir;
 
+import com.example.studylog.domain.Topic;
+import com.example.studylog.storage.dto.TopicData;
+
+import tools.jackson.core.JacksonException;
+import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
 
 public class JsonStorageHelperTest {
@@ -73,5 +81,176 @@ public class JsonStorageHelperTest {
 
     assertTrue(Files.exists(path));
     assertTrue(Files.isDirectory(path));
+  }
+
+  @Test
+  public void readJsonFileRejectsNullPathArg() {
+    Path invalidPath = null;
+    TypeReference<List<Topic>> type = new TypeReference<List<Topic>>() {
+    };
+    List<Topic> defaultValue = new ArrayList<>();
+    String exceptionMessage = "failed to read JSON file";
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.readJsonFile(invalidPath, type, defaultValue, exceptionMessage));
+    String expectedExceptionMessage = "path must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void readJsonFileRejectsNullTypeArg() {
+    Path invalidPath = tempDir.resolve("logs");
+    TypeReference<List<Topic>> invalidType = null;
+    List<Topic> defaultValue = new ArrayList<>();
+    String exceptionMessage = "failed to read JSON file";
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.readJsonFile(invalidPath, invalidType, defaultValue, exceptionMessage));
+    String expectedExceptionMessage = "type must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void readJsonFileRejectsNullDefaultValueArg() {
+    Path invalidPath = tempDir.resolve("logs");
+    TypeReference<List<Topic>> type = new TypeReference<List<Topic>>() {
+    };
+    List<Topic> invalidDefaultValue = null;
+    String exceptionMessage = "failed to read JSON file";
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.readJsonFile(invalidPath, type, invalidDefaultValue, exceptionMessage));
+    String expectedExceptionMessage = "defaultValue must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void readJsonFileRejectsNullExceptionMessageArg() {
+    Path invalidPath = tempDir.resolve("logs");
+    TypeReference<List<Topic>> type = new TypeReference<List<Topic>>() {
+    };
+    List<Topic> defaultValue = new ArrayList<>();
+    String invalidExceptionMessage = null;
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.readJsonFile(invalidPath, type, defaultValue, invalidExceptionMessage));
+    String expectedExceptionMessage = "exceptionMessage must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void readJsonFileCatchesAndThrowsStorageException() throws IOException {
+    Path path = tempDir.resolve("broken.json");
+
+    Files.writeString(path, "{ not valid json");
+
+    TypeReference<List<Topic>> type = new TypeReference<List<Topic>>() {
+    };
+    List<Topic> defaultValue = new ArrayList<>();
+    String exceptionMessage = "failed to read JSON file";
+    StorageException exception = assertThrows(
+        StorageException.class,
+        () -> STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage));
+
+    assertEquals(exceptionMessage, exception.getMessage());
+    assertTrue(exception.getCause() instanceof JacksonException);
+  }
+
+  @Test
+  public void readJsonFileReturnsParsedJSONData() throws IOException {
+    Path path = tempDir.resolve("broken.json");
+    String id = UUID.randomUUID().toString();
+    String name = "java";
+
+    Files.writeString(path, """
+        [{ "id": "%s", "name": "%s" }]
+          """.formatted(id, name));
+
+    TypeReference<List<TopicData>> type = new TypeReference<List<TopicData>>() {
+    };
+    List<TopicData> defaultValue = new ArrayList<>();
+    String exceptionMessage = "failed to read JSON file";
+    List<TopicData> value = STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage);
+    TopicData expectedTopicData = new TopicData(id, name);
+
+    assertEquals(expectedTopicData, value.getFirst());
+  }
+
+  @Test
+  public void writeJsonFileRejectsNullPathArg() {
+    Path invalidPath = null;
+    List<Topic> data = new ArrayList<>();
+    String exceptionMessage = "failed to write JSON file";
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.writeJsonFile(invalidPath, data, exceptionMessage));
+    String expectedExceptionMessage = "path must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void writeJsonFileRejectsNullDataArg() {
+    Path path = tempDir.resolve("logs");
+    List<Topic> invalidData = null;
+    String exceptionMessage = "failed to write JSON file";
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.writeJsonFile(path, invalidData, exceptionMessage));
+    String expectedExceptionMessage = "data must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void writeJsonFileRejectsNullExceptionMessageArg() {
+    Path path = tempDir.resolve("logs");
+    List<Topic> data = new ArrayList<>();
+    String invalidExceptionMessage = null;
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> STORAGE_HELPER.writeJsonFile(path, data, invalidExceptionMessage));
+    String expectedExceptionMessage = "exceptionMessage must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
+  public void writeJsonFileCatchesAndThrowsStorageException() throws IOException {
+    Path fileParent = tempDir.resolve("not-a-directory");
+
+    Files.writeString(fileParent, "content");
+
+    Path impossiblePath = fileParent.resolve("data.json");
+    List<Topic> data = new ArrayList<>();
+    String exceptionMessage = "failed to write JSON file";
+    StorageException exception = assertThrows(
+        StorageException.class,
+        () -> STORAGE_HELPER.writeJsonFile(impossiblePath, data, exceptionMessage));
+
+    assertEquals(exceptionMessage, exception.getMessage());
+    assertTrue(exception.getCause() instanceof JacksonException);
+  }
+
+  @Test
+  public void writeJsonFileWritesDataToDisk() {
+    Path path = tempDir.resolve("broken.json");
+    String id = UUID.randomUUID().toString();
+    String name = "java";
+    List<TopicData> data = new ArrayList<>();
+
+    data.add(new TopicData(id, name));
+    STORAGE_HELPER.writeJsonFile(path, data, name);
+
+    TypeReference<List<TopicData>> type = new TypeReference<List<TopicData>>() {
+    };
+    List<TopicData> defaultValue = new ArrayList<>();
+    String exceptionMessage = "failed to read JSON file";
+
+    assertEquals(data, STORAGE_HELPER.readJsonFile(path, type, defaultValue, exceptionMessage));
   }
 }
