@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class TagTest {
 
     @Test
-    public void valueThrowsIfNull() {
+    public void valueRejectsIfNull() {
         String invalidValue = null;
         NullPointerException exception = assertThrows(NullPointerException.class, () -> new Tag(invalidValue));
         String expectedExceptionMessage = "value must not be null";
@@ -20,7 +20,7 @@ public class TagTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "", " ", "   ", "\t", "\n", "\r\n" })
-    public void valueThrowsIfBlank(String invalidValue) {
+    public void valueRejectsIfBlank(String invalidValue) {
         IllegalArgumentException exception = assertThrows(IllegalArgumentException.class, () -> new Tag(invalidValue));
         String expectedExceptionMessage = "value must not be blank";
 

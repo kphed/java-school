@@ -10,7 +10,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 public class TopicNameTest {
 
     @Test
-    public void valueThrowsIfNull() {
+    public void valueRejectsIfNull() {
         String invalidValue = null;
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
@@ -22,7 +22,7 @@ public class TopicNameTest {
 
     @ParameterizedTest
     @ValueSource(strings = { "", " ", "   ", "\t", "\n", "\r\n" })
-    public void valueThrowsIfBlank(String invalidValue) {
+    public void valueRejectsIfBlank(String invalidValue) {
         IllegalArgumentException exception = assertThrows(
                 IllegalArgumentException.class,
                 () -> new TopicName(invalidValue));

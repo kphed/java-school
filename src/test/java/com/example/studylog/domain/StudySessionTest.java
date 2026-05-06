@@ -196,7 +196,7 @@ public class StudySessionTest {
     }
 
     @Test
-    public void markCompletedThrowsIfStatusIsCompleted() {
+    public void markCompletedRejectsIfStatusIsCompleted() {
         StudySessionFixture fixture = newStudySession();
 
         fixture.studySession.markStarted();

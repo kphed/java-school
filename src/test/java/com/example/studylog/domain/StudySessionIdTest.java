@@ -9,7 +9,7 @@ import org.junit.jupiter.api.Test;
 public class StudySessionIdTest {
 
     @Test
-    public void valueThrowsIfNull() {
+    public void valueRejectsIfNull() {
         UUID invalidValue = null;
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
