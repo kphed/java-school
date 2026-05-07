@@ -11,7 +11,7 @@ public record TopicData(String id, String name) {
       throw new IllegalArgumentException("id must not be blank");
     }
 
-    if (!isValidUUID(id)) {
+    if (!DataHelper.isValidUUID(id)) {
       throw new IllegalArgumentException("id must not be invalid UUID");
     }
 
@@ -19,15 +19,4 @@ public record TopicData(String id, String name) {
       throw new IllegalArgumentException("name must not be blank");
     }
   }
-
-  public static boolean isValidUUID(String uuid) {
-    try {
-      java.util.UUID.fromString(uuid);
-
-      return true;
-    } catch (IllegalArgumentException e) {
-      return false;
-    }
-  }
-
 }
