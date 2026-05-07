@@ -14,6 +14,13 @@ public class StudySession {
     private SessionStatus status;
 
     public StudySession(Topic topic, int minutes, String notes, Set<Tag> tags) {
+        this(new StudySessionId(UUID.randomUUID()), SessionStatus.PLANNED, topic, minutes, notes, tags);
+    }
+
+    public StudySession(StudySessionId id, SessionStatus status, Topic topic, int minutes, String notes,
+            Set<Tag> tags) {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(status, "status must not be null");
         Objects.requireNonNull(topic, "topic must not be null");
         Objects.requireNonNull(notes, "notes must not be null");
         Objects.requireNonNull(tags, "tags must not be null");
@@ -26,12 +33,12 @@ public class StudySession {
             throw new IllegalArgumentException("tags must not be empty");
         }
 
-        this.id = new StudySessionId(UUID.randomUUID());
+        this.id = id;
+        this.status = status;
         this.topic = topic;
         this.minutes = minutes;
         this.notes = notes;
         this.tags = Set.copyOf(tags);
-        this.status = SessionStatus.PLANNED;
     }
 
     public StudySessionId id() {

@@ -2,6 +2,7 @@ package com.example.studylog.domain;
 
 import java.util.HashSet;
 import java.util.Set;
+import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
@@ -16,6 +17,38 @@ public class StudySessionTest {
     private static record StudySessionFixture(
             Topic topic, int minutes, String notes, Set<Tag> tags, StudySession studySession) {
 
+    }
+
+    @Test
+    public void overloadedConstructorThrowsExceptionForNullId() {
+        StudySessionId invalidId = null;
+        SessionStatus status = SessionStatus.PLANNED;
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = Set.of(new Tag("language"));
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudySession(invalidId, status, topic, minutes, notes, tags));
+        String expectedExceptionMessage = "id must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void overloadedConstructorThrowsExceptionForNullStatus() {
+        StudySessionId id = new StudySessionId(UUID.randomUUID());
+        SessionStatus invalidStatus = null;
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = Set.of(new Tag("language"));
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudySession(id, invalidStatus, topic, minutes, notes, tags));
+        String expectedExceptionMessage = "status must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
     }
 
     @Test
@@ -99,6 +132,24 @@ public class StudySessionTest {
 
         assertThrows(
                 NullPointerException.class, () -> new StudySession(topic, minutes, notes, tags));
+    }
+
+    @Test
+    public void existingStudySessionCanBeRecoveredViaOverloadedConstructor() {
+        StudySessionId id = new StudySessionId(UUID.randomUUID());
+        SessionStatus status = SessionStatus.STARTED;
+        Topic topic = new Topic("Java");
+        int minutes = 1;
+        String notes = "Java is awesome!";
+        Set<Tag> tags = Set.of(new Tag("language"));
+        StudySession studySession = new StudySession(id, status, topic, minutes, notes, tags);
+
+        assertEquals(id, studySession.id());
+        assertEquals(status, studySession.status());
+        assertEquals(topic, studySession.topic());
+        assertEquals(minutes, studySession.minutes());
+        assertEquals(notes, studySession.notes());
+        assertEquals(tags, studySession.tags());
     }
 
     @Test

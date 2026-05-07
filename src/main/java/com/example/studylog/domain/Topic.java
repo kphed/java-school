@@ -9,8 +9,7 @@ public class Topic {
     private final TopicName name;
 
     public Topic(String name) {
-        this.id = new TopicId(UUID.randomUUID());
-        this.name = new TopicName(name);
+        this(new TopicId(UUID.randomUUID()), new TopicName(name));
     }
 
     public Topic(TopicId id, TopicName name) {
