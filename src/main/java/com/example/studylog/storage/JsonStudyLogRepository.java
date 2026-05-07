@@ -44,16 +44,41 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
   @Override
   public void saveTopic(Topic topic) {
+    Objects.requireNonNull(topic, "topic must not be null");
+
+    ArrayList<Topic> savedTopics = new ArrayList<>(readTopicsFile());
+
+    // Return early if the topic already exists.
+    if (savedTopics.stream().anyMatch(savedTopic -> savedTopic.name().lookupKey().equals(topic.name().lookupKey()))) {
+      return;
+    }
+
+    savedTopics.add(topic);
+
+    List<TopicData> topicData = savedTopics.stream()
+        .map(savedTopic -> {
+          String id = savedTopic.id().value().toString();
+          String name = savedTopic.name().value();
+
+          return new TopicData(id, name);
+        })
+        .toList();
+
+    writeTopicsFile(topicData);
   }
 
   @Override
   public Optional<Topic> findTopicByName(TopicName name) {
-    return Optional.ofNullable(null);
+    Objects.requireNonNull(name, "name must not be null");
+
+    List<Topic> savedTopics = readTopicsFile();
+
+    return savedTopics.stream().filter(savedTopic -> savedTopic.name().equals(name)).findAny();
   }
 
   @Override
   public List<Topic> listTopics() {
-    return List.of();
+    return readTopicsFile();
   }
 
   @Override
@@ -62,7 +87,7 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
   @Override
   public List<StudySession> listSessions() {
-    return List.of();
+    return readSessionsFile();
   }
 
   @Override
