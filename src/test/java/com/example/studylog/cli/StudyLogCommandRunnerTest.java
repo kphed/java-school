@@ -4,6 +4,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 import com.example.studylog.application.StudyLogService;
@@ -18,6 +19,45 @@ public class StudyLogCommandRunnerTest {
     }
 
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
+    @Test
+    public void constructorRejectsNullService() {
+        StudyLogService invalidService = null;
+        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        PrintWriter err = new PrintWriter(new StringWriter(), true);
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(invalidService, out, err));
+        String expectedExceptionMessage = "service must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullOut() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        PrintWriter invalidOut = null;
+        PrintWriter err = new PrintWriter(new StringWriter(), true);
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(service, invalidOut, err));
+        String expectedExceptionMessage = "out must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullErr() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        PrintWriter invalidErr = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(service, out, invalidErr));
+        String expectedExceptionMessage = "err must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {

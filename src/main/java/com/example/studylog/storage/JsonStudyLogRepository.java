@@ -30,9 +30,9 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
   // Test/internal constructor for injecting JSON storage dependencies.
   JsonStudyLogRepository(Path topicsFilePath, Path sessionsFilePath, JsonStorageHelper storageHelper) {
-    Objects.requireNonNull(topicsFilePath);
-    Objects.requireNonNull(sessionsFilePath);
-    Objects.requireNonNull(storageHelper);
+    Objects.requireNonNull(topicsFilePath, "topicsFilePath must not be null");
+    Objects.requireNonNull(sessionsFilePath, "sessionsFilePath must not be null");
+    Objects.requireNonNull(storageHelper, "storageHelper must not be null");
 
     this.topicsFilePath = topicsFilePath;
     this.sessionsFilePath = sessionsFilePath;

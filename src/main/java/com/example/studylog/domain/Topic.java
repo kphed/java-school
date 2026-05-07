@@ -1,5 +1,6 @@
 package com.example.studylog.domain;
 
+import java.util.Objects;
 import java.util.UUID;
 
 public class Topic {
@@ -13,6 +14,9 @@ public class Topic {
     }
 
     public Topic(TopicId id, TopicName name) {
+        Objects.requireNonNull(id, "id must not be null");
+        Objects.requireNonNull(name, "name must not be null");
+
         this.id = id;
         this.name = name;
     }

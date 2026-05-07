@@ -2,6 +2,7 @@ package com.example.studylog.cli;
 
 import java.io.PrintWriter;
 import java.util.List;
+import java.util.Objects;
 
 import com.example.studylog.application.StudyLogService;
 
@@ -15,6 +16,10 @@ public class TopicCommand {
     private final PrintWriter err;
 
     public TopicCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
+        Objects.requireNonNull(service, "service must not be null");
+        Objects.requireNonNull(out, "out must not be null");
+        Objects.requireNonNull(err, "err must not be null");
+
         this.service = service;
         this.out = out;
         this.err = err;

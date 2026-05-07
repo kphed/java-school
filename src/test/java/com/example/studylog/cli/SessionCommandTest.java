@@ -7,6 +7,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 import org.junit.jupiter.api.Test;
 
@@ -28,6 +29,45 @@ public class SessionCommandTest {
 
     private static final int SUCCESS_EXIT_CODE = StudyLogCommandRunnerExitStatus.SUCCESS.code();
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
+    @Test
+    public void constructorRejectsNullService() {
+        StudyLogService invalidService = null;
+        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        PrintWriter err = new PrintWriter(new StringWriter(), true);
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SessionCommand(invalidService, out, err));
+        String expectedExceptionMessage = "service must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullOut() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        PrintWriter invalidOut = null;
+        PrintWriter err = new PrintWriter(new StringWriter(), true);
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SessionCommand(service, invalidOut, err));
+        String expectedExceptionMessage = "out must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullErr() {
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        PrintWriter invalidErr = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SessionCommand(service, out, invalidErr));
+        String expectedExceptionMessage = "err must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {

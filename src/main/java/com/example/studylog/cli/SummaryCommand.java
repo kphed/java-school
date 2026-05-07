@@ -2,6 +2,7 @@ package com.example.studylog.cli;
 
 import java.io.PrintWriter;
 import java.util.List;
+import java.util.Objects;
 
 public class SummaryCommand {
 
@@ -12,6 +13,9 @@ public class SummaryCommand {
     private final PrintWriter err;
 
     public SummaryCommand(PrintWriter out, PrintWriter err) {
+        Objects.requireNonNull(out, "out must not be null");
+        Objects.requireNonNull(err, "err must not be null");
+
         this.out = out;
         this.err = err;
     }

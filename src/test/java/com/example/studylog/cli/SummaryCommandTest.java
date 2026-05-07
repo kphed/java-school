@@ -4,6 +4,7 @@ import java.io.PrintWriter;
 import java.io.StringWriter;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 public class SummaryCommandTest {
@@ -17,6 +18,30 @@ public class SummaryCommandTest {
 
     private static final int SUCCESS_EXIT_CODE = StudyLogCommandRunnerExitStatus.SUCCESS.code();
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
+
+    @Test
+    public void constructorRejectsNullOut() {
+        PrintWriter invalidOut = null;
+        PrintWriter err = new PrintWriter(new StringWriter(), true);
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SummaryCommand(invalidOut, err));
+        String expectedExceptionMessage = "out must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullErr() {
+        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        PrintWriter invalidErr = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new SummaryCommand(out, invalidErr));
+        String expectedExceptionMessage = "err must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
 
     @Test
     public void parseArgsReturnsInvalidArgumentsExitCodeForNonExistentCommandArg() {

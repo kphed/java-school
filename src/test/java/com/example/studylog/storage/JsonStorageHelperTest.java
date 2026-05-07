@@ -28,6 +28,17 @@ public class JsonStorageHelperTest {
   Path tempDir;
 
   @Test
+  public void constructorRejectsNullObjectMapper() {
+    ObjectMapper invalidObjectMapper = null;
+    NullPointerException exception = assertThrows(
+        NullPointerException.class,
+        () -> new JsonStorageHelper(invalidObjectMapper));
+    String expectedExceptionMessage = "objectMapper must not be null";
+
+    assertEquals(expectedExceptionMessage, exception.getMessage());
+  }
+
+  @Test
   public void createDirectoryRejectsIfPathIsNull() {
     Path invalidPath = null;
     String exceptionMessage = "exception";

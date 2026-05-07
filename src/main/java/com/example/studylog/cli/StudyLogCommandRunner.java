@@ -3,6 +3,7 @@ package com.example.studylog.cli;
 import java.io.PrintWriter;
 import java.util.Collection;
 import java.util.List;
+import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
@@ -17,6 +18,10 @@ public class StudyLogCommandRunner {
     private final PrintWriter err;
 
     public StudyLogCommandRunner(StudyLogService service, PrintWriter out, PrintWriter err) {
+        Objects.requireNonNull(service, "service must not be null");
+        Objects.requireNonNull(out, "out must not be null");
+        Objects.requireNonNull(err, "err must not be null");
+
         this.err = err;
         this.topicCommand = new TopicCommand(service, out, err);
         this.sessionCommand = new SessionCommand(service, out, err);

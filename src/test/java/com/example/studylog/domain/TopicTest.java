@@ -4,6 +4,7 @@ import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 
 public class TopicTest {
@@ -14,6 +15,41 @@ public class TopicTest {
         Topic topic = new Topic(name);
 
         assertNotNull(topic.id());
+    }
+
+    @Test
+    public void constructorRejectsNullName() {
+        String invalidName = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new Topic(invalidName));
+        String expectedExceptionMessage = "value must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void overloadedConstructorRejectsNullId() {
+        TopicId invalidId = null;
+        TopicName name = new TopicName("Java");
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new Topic(invalidId, name));
+        String expectedExceptionMessage = "id must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void overloadedConstructorRejectsNullName() {
+        TopicId id = new TopicId(UUID.randomUUID());
+        TopicName invalidName = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new Topic(id, invalidName));
+        String expectedExceptionMessage = "name must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
     }
 
     @Test
