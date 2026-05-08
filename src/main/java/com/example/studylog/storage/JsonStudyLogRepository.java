@@ -5,12 +5,17 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
+import java.util.Set;
 import java.util.UUID;
+import java.util.stream.Collectors;
 
 import com.example.studylog.domain.StudySession;
+import com.example.studylog.domain.StudySessionId;
+import com.example.studylog.domain.Tag;
 import com.example.studylog.domain.Topic;
 import com.example.studylog.domain.TopicId;
 import com.example.studylog.domain.TopicName;
+import com.example.studylog.storage.dto.StudySessionData;
 import com.example.studylog.storage.dto.TopicData;
 
 import tools.jackson.core.type.TypeReference;
@@ -128,7 +133,29 @@ public class JsonStudyLogRepository implements StudyLogRepository {
   }
 
   private List<StudySession> readSessionsFile() {
-    return storageHelper.readJsonFile(sessionsFilePath, new TypeReference<List<StudySession>>() {
-    }, new ArrayList<>(), "failed to read sessions file");
+    List<StudySessionData> sessionData = storageHelper.readJsonFile(sessionsFilePath,
+        new TypeReference<List<StudySessionData>>() {
+        }, new ArrayList<>(), "failed to read sessions file");
+
+    if (sessionData.isEmpty()) {
+      return new ArrayList<>();
+    }
+
+    List<Topic> existingTopics = listTopics();
+
+    return sessionData.stream()
+        .map(data -> {
+          StudySessionId id = new StudySessionId(UUID.fromString(data.id()));
+          UUID topicId = UUID.fromString(data.topicId());
+          Topic topic = existingTopics.stream().filter(existingTopic -> existingTopic.id().value().equals(topicId))
+              .findFirst().orElseThrow(() -> new StorageException(
+                  "failed to read sessions file: topic does not exist for session topicId " + data.topicId()));
+          int minutes = data.minutes();
+          String notes = data.notes();
+          Set<Tag> tags = data.tags().stream().map(Tag::new).collect(Collectors.toSet());
+
+          return new StudySession(id, data.status(), topic, minutes, notes, tags);
+        })
+        .toList();
   }
 }
