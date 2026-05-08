@@ -16,9 +16,8 @@ import com.example.studylog.domain.Topic;
 import com.example.studylog.domain.TopicName;
 
 public class InMemoryStudyLogRepositoryTest {
-
     @Test
-    public void saveTopicSetsTopicByTopicName() {
+    public void saveTopicSetsTopic() {
         InMemoryStudyLogRepository repository = new InMemoryStudyLogRepository();
         Topic topic = new Topic("TEST");
 

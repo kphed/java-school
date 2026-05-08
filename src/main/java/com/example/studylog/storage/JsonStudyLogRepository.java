@@ -123,6 +123,8 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
   @Override
   public List<StudySession> listSessionsForTopic(Topic topic) {
+    Objects.requireNonNull(topic, "topic must not be null");
+
     return List.of();
   }
 
