@@ -81,7 +81,7 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
     List<Topic> topics = readTopicsFile();
 
-    return topics.stream().filter(savedTopic -> savedTopic.name().equals(name)).findAny();
+    return topics.stream().filter(savedTopic -> savedTopic.name().lookupKey().equals(name.lookupKey())).findAny();
   }
 
   @Override

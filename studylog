@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+
+quote_arg() {
+  local arg="${1//\'/\'\\\'\'}"
+  printf "'%s'" "$arg"
+}
+
+exec_args=""
+
+for arg in "$@"; do
+  if [[ -n "$exec_args" ]]; then
+    exec_args+=" "
+  fi
+
+  exec_args+="$(quote_arg "$arg")"
+done
+
+cd "$ROOT_DIR"
+mvn exec:java -Dexec.args="$exec_args"
