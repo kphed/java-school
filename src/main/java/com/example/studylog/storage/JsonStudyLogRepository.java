@@ -9,6 +9,7 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.example.studylog.domain.SessionStatus;
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.StudySessionId;
 import com.example.studylog.domain.Tag;
@@ -51,25 +52,27 @@ public class JsonStudyLogRepository implements StudyLogRepository {
   public void saveTopic(Topic topic) {
     Objects.requireNonNull(topic, "topic must not be null");
 
-    ArrayList<Topic> savedTopics = new ArrayList<>(readTopicsFile());
+    ArrayList<Topic> topics = new ArrayList<>(readTopicsFile());
+    int indexOfExistingTopic = -1;
+    int size = topics.size();
+    TopicId topicId = topic.id();
 
-    // Return early if the topic already exists.
-    if (savedTopics.stream().anyMatch(savedTopic -> savedTopic.name().lookupKey().equals(topic.name().lookupKey()))) {
-      return;
+    for (int index = 0; index < size; index++) {
+      if (topics.get(index).id().equals(topicId)) {
+        indexOfExistingTopic = index;
+
+        break;
+      }
     }
 
-    savedTopics.add(topic);
+    // Overwrite topic if it already exists.
+    if (indexOfExistingTopic >= 0) {
+      topics.set(indexOfExistingTopic, topic);
+    } else {
+      topics.add(topic);
+    }
 
-    List<TopicData> topicData = savedTopics.stream()
-        .map(savedTopic -> {
-          String id = savedTopic.id().value().toString();
-          String name = savedTopic.name().value();
-
-          return new TopicData(id, name);
-        })
-        .toList();
-
-    writeTopicsFile(topicData);
+    writeTopicsFile(topics);
   }
 
   @Override
@@ -88,6 +91,29 @@ public class JsonStudyLogRepository implements StudyLogRepository {
 
   @Override
   public void saveSession(StudySession session) {
+    Objects.requireNonNull(session, "session must not be null");
+
+    ArrayList<StudySession> sessions = new ArrayList<>(readSessionsFile());
+    int indexOfExistingSession = -1;
+    int size = sessions.size();
+    StudySessionId sessionId = session.id();
+
+    for (int index = 0; index < size; index++) {
+      if (sessions.get(index).id().equals(sessionId)) {
+        indexOfExistingSession = index;
+
+        break;
+      }
+    }
+
+    // Overwrite session if it already exists.
+    if (indexOfExistingSession >= 0) {
+      sessions.set(indexOfExistingSession, session);
+    } else {
+      sessions.add(session);
+    }
+
+    writeSessionsFile(sessions);
   }
 
   @Override
@@ -126,10 +152,39 @@ public class JsonStudyLogRepository implements StudyLogRepository {
         .toList();
   }
 
-  private void writeTopicsFile(List<TopicData> topicData) {
-    Objects.requireNonNull(topicData);
+  private void writeTopicsFile(List<Topic> topics) {
+    Objects.requireNonNull(topics, "topics must not be null");
+
+    List<TopicData> topicData = topics.stream()
+        .map(savedTopic -> {
+          String id = savedTopic.id().value().toString();
+          String name = savedTopic.name().value();
+
+          return new TopicData(id, name);
+        })
+        .toList();
 
     storageHelper.writeJsonFile(topicsFilePath, topicData, "failed to write topics file");
+  }
+
+  private void writeSessionsFile(List<StudySession> sessions) {
+    Objects.requireNonNull(sessions, "sessions must not be null");
+
+    List<StudySessionData> sessionData = sessions.stream()
+        .map(session -> {
+          String id = session.id().value().toString();
+          SessionStatus status = session.status();
+          String topicId = session.topic().id().value().toString();
+          int minutes = session.minutes();
+          String notes = session.notes();
+          Set<String> tags = session.tags().stream().map(Tag::value)
+              .collect(Collectors.toSet());
+
+          return new StudySessionData(id, status, topicId, minutes, notes, tags);
+        })
+        .toList();
+
+    storageHelper.writeJsonFile(sessionsFilePath, sessionData, "failed to write sessions file");
   }
 
   private List<StudySession> readSessionsFile() {
