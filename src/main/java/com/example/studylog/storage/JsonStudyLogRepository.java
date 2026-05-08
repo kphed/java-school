@@ -79,9 +79,9 @@ public class JsonStudyLogRepository implements StudyLogRepository {
   public Optional<Topic> findTopicByName(TopicName name) {
     Objects.requireNonNull(name, "name must not be null");
 
-    List<Topic> savedTopics = readTopicsFile();
+    List<Topic> topics = readTopicsFile();
 
-    return savedTopics.stream().filter(savedTopic -> savedTopic.name().equals(name)).findAny();
+    return topics.stream().filter(savedTopic -> savedTopic.name().equals(name)).findAny();
   }
 
   @Override
@@ -125,7 +125,9 @@ public class JsonStudyLogRepository implements StudyLogRepository {
   public List<StudySession> listSessionsForTopic(Topic topic) {
     Objects.requireNonNull(topic, "topic must not be null");
 
-    return List.of();
+    List<StudySession> sessions = readSessionsFile();
+
+    return sessions.stream().filter(session -> session.topic().id().equals(topic.id())).toList();
   }
 
   private void createTopicsDirectory() {
@@ -144,49 +146,19 @@ public class JsonStudyLogRepository implements StudyLogRepository {
       return new ArrayList<>();
     }
 
-    return topicData.stream()
-        .map(data -> {
-          TopicId id = new TopicId(UUID.fromString(data.id()));
-          TopicName name = new TopicName(data.name());
-
-          return new Topic(id, name);
-        })
-        .toList();
+    return toTopics(topicData);
   }
 
   private void writeTopicsFile(List<Topic> topics) {
     Objects.requireNonNull(topics, "topics must not be null");
 
-    List<TopicData> topicData = topics.stream()
-        .map(savedTopic -> {
-          String id = savedTopic.id().value().toString();
-          String name = savedTopic.name().value();
-
-          return new TopicData(id, name);
-        })
-        .toList();
-
-    storageHelper.writeJsonFile(topicsFilePath, topicData, "failed to write topics file");
+    storageHelper.writeJsonFile(topicsFilePath, toTopicData(topics), "failed to write topics file");
   }
 
   private void writeSessionsFile(List<StudySession> sessions) {
     Objects.requireNonNull(sessions, "sessions must not be null");
 
-    List<StudySessionData> sessionData = sessions.stream()
-        .map(session -> {
-          String id = session.id().value().toString();
-          SessionStatus status = session.status();
-          String topicId = session.topic().id().value().toString();
-          int minutes = session.minutes();
-          String notes = session.notes();
-          Set<String> tags = session.tags().stream().map(Tag::value)
-              .collect(Collectors.toSet());
-
-          return new StudySessionData(id, status, topicId, minutes, notes, tags);
-        })
-        .toList();
-
-    storageHelper.writeJsonFile(sessionsFilePath, sessionData, "failed to write sessions file");
+    storageHelper.writeJsonFile(sessionsFilePath, toSessionData(sessions), "failed to write sessions file");
   }
 
   private List<StudySession> readSessionsFile() {
@@ -198,7 +170,37 @@ public class JsonStudyLogRepository implements StudyLogRepository {
       return new ArrayList<>();
     }
 
-    List<Topic> existingTopics = listTopics();
+    return toSessions(sessionData, readTopicsFile());
+  }
+
+  private List<Topic> toTopics(List<TopicData> topicData) {
+    Objects.requireNonNull(topicData, "topicData must not be null");
+
+    return topicData.stream()
+        .map(data -> {
+          TopicId id = new TopicId(UUID.fromString(data.id()));
+          TopicName name = new TopicName(data.name());
+
+          return new Topic(id, name);
+        })
+        .toList();
+  }
+
+  private List<TopicData> toTopicData(List<Topic> topics) {
+    Objects.requireNonNull(topics, "topics must not be null");
+
+    return topics.stream()
+        .map(savedTopic -> {
+          String id = savedTopic.id().value().toString();
+          String name = savedTopic.name().value();
+
+          return new TopicData(id, name);
+        })
+        .toList();
+  }
+
+  private List<StudySession> toSessions(List<StudySessionData> sessionData, List<Topic> existingTopics) {
+    Objects.requireNonNull(sessionData, "sessionData must not be null");
 
     return sessionData.stream()
         .map(data -> {
@@ -212,6 +214,24 @@ public class JsonStudyLogRepository implements StudyLogRepository {
           Set<Tag> tags = data.tags().stream().map(Tag::new).collect(Collectors.toSet());
 
           return new StudySession(id, data.status(), topic, minutes, notes, tags);
+        })
+        .toList();
+  }
+
+  private List<StudySessionData> toSessionData(List<StudySession> sessions) {
+    Objects.requireNonNull(sessions, "sessions must not be null");
+
+    return sessions.stream()
+        .map(session -> {
+          String id = session.id().value().toString();
+          SessionStatus status = session.status();
+          String topicId = session.topic().id().value().toString();
+          int minutes = session.minutes();
+          String notes = session.notes();
+          Set<String> tags = session.tags().stream().map(Tag::value)
+              .collect(Collectors.toSet());
+
+          return new StudySessionData(id, status, topicId, minutes, notes, tags);
         })
         .toList();
   }
