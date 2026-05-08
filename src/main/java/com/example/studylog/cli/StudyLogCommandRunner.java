@@ -35,7 +35,7 @@ public class StudyLogCommandRunner {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(CommandHelper.buildUsageText(commandUsageTexts));
+            err.printf(CommandHelper.buildUsageText(commandUsageTexts));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -50,7 +50,7 @@ public class StudyLogCommandRunner {
             case "summary" ->
                 summaryCommand.parseArgs(CommandHelper.getCommandArgs(args));
             default -> {
-                err.print("Command does not exist");
+                err.printf("Command does not exist");
 
                 yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
             }

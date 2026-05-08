@@ -27,7 +27,7 @@ public class TopicCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.printf(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -48,7 +48,7 @@ public class TopicCommand {
                 yield handleAdd(addArgs);
             }
             default -> {
-                err.print("Command does not exist");
+                err.printf("Command does not exist");
 
                 yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
             }
@@ -64,7 +64,7 @@ public class TopicCommand {
 
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();
         } catch (NullPointerException | IllegalArgumentException e) {
-            err.print(e.getMessage());
+            err.printf(e.getMessage());
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }

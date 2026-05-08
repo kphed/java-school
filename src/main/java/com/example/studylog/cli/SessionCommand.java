@@ -8,6 +8,7 @@ import java.util.Set;
 
 import com.example.studylog.application.StudyLogService;
 import com.example.studylog.domain.StudySession;
+import com.example.studylog.domain.Tag;
 import com.example.studylog.domain.TopicName;
 
 public class SessionCommand {
@@ -33,7 +34,7 @@ public class SessionCommand {
 
     public int parseArgs(String[] args) {
         if (args.length == 0) {
-            err.print(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
+            err.printf(CommandHelper.buildUsageText(COMMAND_USAGE_TEXTS));
 
             return StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
         }
@@ -66,7 +67,7 @@ public class SessionCommand {
                 yield handleList();
             }
             default -> {
-                err.print("Command does not exist");
+                err.printf("Command does not exist");
 
                 yield StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
             }
@@ -81,7 +82,7 @@ public class SessionCommand {
             Set<String> tags = Set.of(args[3].split(","));
 
             service.addSession(topicName, minutes, notes, tags);
-            out.print("Successfully added session");
+            out.printf("Successfully added session");
 
             return StudyLogCommandRunnerExitStatus.SUCCESS.code();
         } catch (NullPointerException | IllegalArgumentException | NoSuchElementException e) {
@@ -103,13 +104,13 @@ public class SessionCommand {
                 sessionOutput += "Topic Name: " + session.topic().name().value() + "\n";
                 sessionOutput += "Minutes: " + Integer.toString(session.minutes()) + "\n";
                 sessionOutput += "Notes: " + session.notes() + "\n";
-                sessionOutput += "Tags: " + session.tags();
+                sessionOutput += "Tags: " + String.join(", ", session.tags().stream().map(Tag::value).toList());
 
                 return sessionOutput;
             }).toList());
         }
 
-        out.print(output);
+        out.printf(output);
 
         return StudyLogCommandRunnerExitStatus.SUCCESS.code();
     }
