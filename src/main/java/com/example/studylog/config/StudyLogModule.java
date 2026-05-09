@@ -1,8 +1,11 @@
 package com.example.studylog.config;
 
+import java.io.PrintWriter;
 import java.nio.file.Path;
 
 import com.example.studylog.config.annotations.SessionsFilePath;
+import com.example.studylog.config.annotations.StderrPrintWriter;
+import com.example.studylog.config.annotations.StdoutPrintWriter;
 import com.example.studylog.config.annotations.TopicsFilePath;
 import com.example.studylog.storage.JsonStudyLogRepository;
 import com.example.studylog.storage.StudyLogRepository;
@@ -25,5 +28,17 @@ public class StudyLogModule extends AbstractModule {
   @SessionsFilePath
   static Path provideSessionsFilePath() {
     return Path.of("logs", "sessions.json");
+  }
+
+  @Provides
+  @StdoutPrintWriter
+  static PrintWriter provideStdoutPrintWriter() {
+    return new PrintWriter(System.out, true);
+  }
+
+  @Provides
+  @StderrPrintWriter
+  static PrintWriter provideStderrPrintWriter() {
+    return new PrintWriter(System.err, true);
   }
 }

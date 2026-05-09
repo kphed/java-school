@@ -8,6 +8,9 @@ import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
 import com.example.studylog.application.StudyLogService;
+import com.example.studylog.config.annotations.StderrPrintWriter;
+import com.example.studylog.config.annotations.StdoutPrintWriter;
+import com.google.inject.Inject;
 
 public class StudyLogCommandRunner {
 
@@ -17,7 +20,9 @@ public class StudyLogCommandRunner {
     private final List<String> commandUsageTexts;
     private final PrintWriter err;
 
-    public StudyLogCommandRunner(StudyLogService service, PrintWriter out, PrintWriter err) {
+    @Inject
+    public StudyLogCommandRunner(StudyLogService service, @StdoutPrintWriter PrintWriter out,
+            @StderrPrintWriter PrintWriter err) {
         Objects.requireNonNull(service, "service must not be null");
         Objects.requireNonNull(out, "out must not be null");
         Objects.requireNonNull(err, "err must not be null");
