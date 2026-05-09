@@ -11,11 +11,13 @@ import com.example.studylog.domain.Tag;
 import com.example.studylog.domain.Topic;
 import com.example.studylog.domain.TopicName;
 import com.example.studylog.storage.StudyLogRepository;
+import com.google.inject.Inject;
 
 public class StudyLogService {
 
     private final StudyLogRepository repository;
 
+    @Inject
     public StudyLogService(StudyLogRepository repository) {
         Objects.requireNonNull(repository, "repository must not be null");
 

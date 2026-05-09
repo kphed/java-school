@@ -9,8 +9,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
-import com.example.studylog.config.SessionsFilePath;
-import com.example.studylog.config.TopicsFilePath;
+import com.example.studylog.config.annotations.SessionsFilePath;
+import com.example.studylog.config.annotations.TopicsFilePath;
 import com.example.studylog.domain.SessionStatus;
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.StudySessionId;

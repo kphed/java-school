@@ -1,4 +1,4 @@
-package com.example.studylog.config;
+package com.example.studylog.config.annotations;
 
 import java.lang.annotation.ElementType;
 import java.lang.annotation.Retention;

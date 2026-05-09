@@ -5,7 +5,6 @@ import java.io.PrintWriter;
 import com.example.studylog.application.StudyLogService;
 import com.example.studylog.cli.StudyLogCommandRunner;
 import com.example.studylog.config.StudyLogModule;
-import com.example.studylog.storage.JsonStudyLogRepository;
 import com.google.inject.Guice;
 import com.google.inject.Injector;
 
@@ -14,8 +13,7 @@ public class App {
 
     public App() {
         Injector injector = Guice.createInjector(new StudyLogModule());
-        JsonStudyLogRepository repository = injector.getInstance(JsonStudyLogRepository.class);
-        StudyLogService service = new StudyLogService(repository);
+        StudyLogService service = injector.getInstance(StudyLogService.class);
         PrintWriter out = new PrintWriter(System.out, true);
         PrintWriter err = new PrintWriter(System.err, true);
         this.runner = new StudyLogCommandRunner(
