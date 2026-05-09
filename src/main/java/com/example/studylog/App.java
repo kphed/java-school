@@ -6,18 +6,18 @@ import java.nio.file.Path;
 import com.example.studylog.application.StudyLogService;
 import com.example.studylog.cli.StudyLogCommandRunner;
 import com.example.studylog.storage.JsonStudyLogRepository;
+import com.example.studylog.storage.StudyLogRepository;
 
 public class App {
-
     private final StudyLogCommandRunner runner;
-    private final Path topicsFilePath = Path.of("logs", "topics.json");
-    private final Path sessionsFilePath = Path.of("logs", "sessions.json");
 
     public App() {
-        StudyLogService service = new StudyLogService(new JsonStudyLogRepository(topicsFilePath, sessionsFilePath));
+        Path topicsFilePath = Path.of("logs", "topics.json");
+        Path sessionsFilePath = Path.of("logs", "sessions.json");
+        StudyLogRepository repository = new JsonStudyLogRepository(topicsFilePath, sessionsFilePath);
+        StudyLogService service = new StudyLogService(repository);
         PrintWriter out = new PrintWriter(System.out, true);
         PrintWriter err = new PrintWriter(System.err, true);
-
         this.runner = new StudyLogCommandRunner(
                 service,
                 out,
