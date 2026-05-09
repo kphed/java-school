@@ -9,6 +9,8 @@ import java.util.Set;
 import java.util.UUID;
 import java.util.stream.Collectors;
 
+import com.example.studylog.config.SessionsFilePath;
+import com.example.studylog.config.TopicsFilePath;
 import com.example.studylog.domain.SessionStatus;
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.StudySessionId;
@@ -18,6 +20,7 @@ import com.example.studylog.domain.TopicId;
 import com.example.studylog.domain.TopicName;
 import com.example.studylog.storage.dto.StudySessionData;
 import com.example.studylog.storage.dto.TopicData;
+import com.google.inject.Inject;
 
 import tools.jackson.core.type.TypeReference;
 import tools.jackson.databind.ObjectMapper;
@@ -27,7 +30,8 @@ public class JsonStudyLogRepository implements StudyLogRepository {
   private final Path sessionsFilePath;
   private final JsonStorageHelper storageHelper;
 
-  public JsonStudyLogRepository(Path topicsFilePath, Path sessionsFilePath) {
+  @Inject
+  public JsonStudyLogRepository(@TopicsFilePath Path topicsFilePath, @SessionsFilePath Path sessionsFilePath) {
     this(
         topicsFilePath,
         sessionsFilePath,
