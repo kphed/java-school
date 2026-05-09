@@ -7,9 +7,12 @@ import java.util.Objects;
 import java.util.Set;
 
 import com.example.studylog.application.StudyLogService;
+import com.example.studylog.config.annotations.StderrPrintWriter;
+import com.example.studylog.config.annotations.StdoutPrintWriter;
 import com.example.studylog.domain.StudySession;
 import com.example.studylog.domain.Tag;
 import com.example.studylog.domain.TopicName;
+import com.google.inject.Inject;
 
 public class SessionCommand {
 
@@ -22,7 +25,9 @@ public class SessionCommand {
     private final PrintWriter out;
     private final PrintWriter err;
 
-    public SessionCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
+    @Inject
+    public SessionCommand(StudyLogService service, @StdoutPrintWriter PrintWriter out,
+            @StderrPrintWriter PrintWriter err) {
         Objects.requireNonNull(service, "service must not be null");
         Objects.requireNonNull(out, "out must not be null");
         Objects.requireNonNull(err, "err must not be null");

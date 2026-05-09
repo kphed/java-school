@@ -5,6 +5,9 @@ import java.util.List;
 import java.util.Objects;
 
 import com.example.studylog.application.StudyLogService;
+import com.example.studylog.config.annotations.StderrPrintWriter;
+import com.example.studylog.config.annotations.StdoutPrintWriter;
+import com.google.inject.Inject;
 
 public class TopicCommand {
 
@@ -15,7 +18,9 @@ public class TopicCommand {
     private final PrintWriter out;
     private final PrintWriter err;
 
-    public TopicCommand(StudyLogService service, PrintWriter out, PrintWriter err) {
+    @Inject
+    public TopicCommand(StudyLogService service, @StdoutPrintWriter PrintWriter out,
+            @StderrPrintWriter PrintWriter err) {
         Objects.requireNonNull(service, "service must not be null");
         Objects.requireNonNull(out, "out must not be null");
         Objects.requireNonNull(err, "err must not be null");

@@ -7,9 +7,7 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 
-import com.example.studylog.application.StudyLogService;
 import com.example.studylog.config.annotations.StderrPrintWriter;
-import com.example.studylog.config.annotations.StdoutPrintWriter;
 import com.google.inject.Inject;
 
 public class StudyLogCommandRunner {
@@ -21,16 +19,18 @@ public class StudyLogCommandRunner {
     private final PrintWriter err;
 
     @Inject
-    public StudyLogCommandRunner(StudyLogService service, @StdoutPrintWriter PrintWriter out,
-            @StderrPrintWriter PrintWriter err) {
-        Objects.requireNonNull(service, "service must not be null");
-        Objects.requireNonNull(out, "out must not be null");
+    public StudyLogCommandRunner(@StderrPrintWriter PrintWriter err, TopicCommand topicCommand,
+            SessionCommand sessionCommand,
+            SummaryCommand summaryCommand) {
         Objects.requireNonNull(err, "err must not be null");
+        Objects.requireNonNull(topicCommand, "topicCommand must not be null");
+        Objects.requireNonNull(sessionCommand, "sessionCommand must not be null");
+        Objects.requireNonNull(summaryCommand, "summaryCommand must not be null");
 
         this.err = err;
-        this.topicCommand = new TopicCommand(service, out, err);
-        this.sessionCommand = new SessionCommand(service, out, err);
-        this.summaryCommand = new SummaryCommand(out, err);
+        this.topicCommand = topicCommand;
+        this.sessionCommand = sessionCommand;
+        this.summaryCommand = summaryCommand;
         this.commandUsageTexts = Stream
                 .of(TopicCommand.COMMAND_USAGE_TEXTS, SessionCommand.COMMAND_USAGE_TEXTS,
                         SummaryCommand.COMMAND_USAGE_TEXTS)

@@ -4,6 +4,10 @@ import java.io.PrintWriter;
 import java.util.List;
 import java.util.Objects;
 
+import com.example.studylog.config.annotations.StderrPrintWriter;
+import com.example.studylog.config.annotations.StdoutPrintWriter;
+import com.google.inject.Inject;
+
 public class SummaryCommand {
 
     public static final List<String> COMMAND_USAGE_TEXTS = List.of(
@@ -12,7 +16,9 @@ public class SummaryCommand {
     private final PrintWriter out;
     private final PrintWriter err;
 
-    public SummaryCommand(PrintWriter out, PrintWriter err) {
+    @Inject
+    public SummaryCommand(@StdoutPrintWriter PrintWriter out,
+            @StderrPrintWriter PrintWriter err) {
         Objects.requireNonNull(out, "out must not be null");
         Objects.requireNonNull(err, "err must not be null");
 

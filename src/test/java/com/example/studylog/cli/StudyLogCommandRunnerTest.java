@@ -13,48 +13,74 @@ import com.example.studylog.storage.InMemoryStudyLogRepository;
 public class StudyLogCommandRunnerTest {
     private static record StudyLogCommandRunnerFixture(
             StudyLogCommandRunner runner,
+            PrintWriter out,
+            PrintWriter err,
             StringWriter outStringWriter,
-            StringWriter errStringWriter) {
+            StringWriter errStringWriter,
+            TopicCommand topicCommand,
+            SessionCommand sessionCommand,
+            SummaryCommand summaryCommand) {
 
     }
 
     private static final int INVALID_ARGUMENTS_EXIT_CODE = StudyLogCommandRunnerExitStatus.INVALID_ARGUMENTS.code();
 
     @Test
-    public void constructorRejectsNullService() {
-        StudyLogService invalidService = null;
-        PrintWriter out = new PrintWriter(new StringWriter(), true);
-        PrintWriter err = new PrintWriter(new StringWriter(), true);
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new StudyLogCommandRunner(invalidService, out, err));
-        String expectedExceptionMessage = "service must not be null";
-
-        assertEquals(expectedExceptionMessage, exception.getMessage());
-    }
-
-    @Test
-    public void constructorRejectsNullOut() {
-        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        PrintWriter invalidOut = null;
-        PrintWriter err = new PrintWriter(new StringWriter(), true);
-        NullPointerException exception = assertThrows(
-                NullPointerException.class,
-                () -> new StudyLogCommandRunner(service, invalidOut, err));
-        String expectedExceptionMessage = "out must not be null";
-
-        assertEquals(expectedExceptionMessage, exception.getMessage());
-    }
-
-    @Test
     public void constructorRejectsNullErr() {
-        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
-        PrintWriter out = new PrintWriter(new StringWriter(), true);
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
         PrintWriter invalidErr = null;
+        TopicCommand topicCommand = fixture.topicCommand();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+        SummaryCommand summaryCommand = fixture.summaryCommand();
         NullPointerException exception = assertThrows(
                 NullPointerException.class,
-                () -> new StudyLogCommandRunner(service, out, invalidErr));
+                () -> new StudyLogCommandRunner(invalidErr, topicCommand, sessionCommand, summaryCommand));
         String expectedExceptionMessage = "err must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullTopicCommand() {
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+        PrintWriter err = fixture.err();
+        TopicCommand invalidTopicCommand = null;
+        SessionCommand sessionCommand = fixture.sessionCommand();
+        SummaryCommand summaryCommand = fixture.summaryCommand();
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(err, invalidTopicCommand, sessionCommand, summaryCommand));
+        String expectedExceptionMessage = "topicCommand must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullSessionCommand() {
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+        PrintWriter err = fixture.err();
+        TopicCommand topicCommand = fixture.topicCommand();
+        SessionCommand invalidSessionCommand = null;
+        SummaryCommand summaryCommand = fixture.summaryCommand();
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(err, topicCommand, invalidSessionCommand, summaryCommand));
+        String expectedExceptionMessage = "sessionCommand must not be null";
+
+        assertEquals(expectedExceptionMessage, exception.getMessage());
+    }
+
+    @Test
+    public void constructorRejectsNullSummaryCommand() {
+        StudyLogCommandRunnerFixture fixture = newStudyLogCommandRunnerFixture();
+        PrintWriter err = fixture.err();
+        TopicCommand topicCommand = fixture.topicCommand();
+        SessionCommand sessionCommand = fixture.sessionCommand();
+        SummaryCommand invalidSummaryCommand = null;
+        NullPointerException exception = assertThrows(
+                NullPointerException.class,
+                () -> new StudyLogCommandRunner(err, topicCommand, sessionCommand, invalidSummaryCommand));
+        String expectedExceptionMessage = "summaryCommand must not be null";
 
         assertEquals(expectedExceptionMessage, exception.getMessage());
     }
@@ -98,16 +124,27 @@ public class StudyLogCommandRunnerTest {
     }
 
     private static StudyLogCommandRunnerFixture newStudyLogCommandRunnerFixture() {
-        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
         StringWriter outStringWriter = new StringWriter();
         StringWriter errStringWriter = new StringWriter();
+        PrintWriter out = new PrintWriter(outStringWriter, true);
+        PrintWriter err = new PrintWriter(errStringWriter, true);
+        StudyLogService service = new StudyLogService(new InMemoryStudyLogRepository());
+        TopicCommand topicCommand = new TopicCommand(service, out, err);
+        SessionCommand sessionCommand = new SessionCommand(service, out, err);
+        SummaryCommand summaryCommand = new SummaryCommand(out, err);
 
         return new StudyLogCommandRunnerFixture(
                 new StudyLogCommandRunner(
-                        service,
-                        new PrintWriter(outStringWriter, true),
-                        new PrintWriter(errStringWriter, true)),
+                        err,
+                        topicCommand,
+                        sessionCommand,
+                        summaryCommand),
+                out,
+                err,
                 outStringWriter,
-                errStringWriter);
+                errStringWriter,
+                topicCommand,
+                sessionCommand,
+                summaryCommand);
     }
 }
